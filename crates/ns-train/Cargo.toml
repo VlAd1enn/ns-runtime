@@ -1,0 +1,36 @@
+[package]
+name = "ns-train"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["cuda"]
+cuda = ["dep:ns-cuda"]
+
+[[bin]]
+name = "nst"
+path = "src/bin/nst.rs"
+
+[dependencies]
+ns-amp = { path = "../ns-amp" }
+ns-autograd = { path = "../ns-autograd" }
+ns-checkpoint = { path = "../ns-checkpoint" }
+ns-core = { path = "../ns-core" }
+ns-cuda = { path = "../ns-cuda", optional = true }
+ns-data = { path = "../ns-data" }
+ns-formats = { path = "../ns-formats" }
+ns-graph = { path = "../ns-graph" }
+ns-loss = { path = "../ns-loss" }
+ns-memory = { path = "../ns-memory" }
+ns-nn = { path = "../ns-nn" }
+ns-optim = { path = "../ns-optim" }
+ns-profiler = { path = "../ns-profiler" }
+ns-scheduler = { path = "../ns-scheduler" }
+
+[lints]
+workspace = true

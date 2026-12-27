@@ -1,4 +1,4 @@
-"""Launch a freshly built native ncr server on an ephemeral loopback port and exercise Node.
+"""Launch a freshly built native nsr server on an ephemeral loopback port and exercise Node.
 No package install, network egress, model download, or external server use.
 """
 import argparse
@@ -18,21 +18,21 @@ from run_smoke import fixture
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ncr", required=True, type=Path, help="freshly built server-enabled CPU binary")
+    parser.add_argument("--nsr", required=True, type=Path, help="freshly built server-enabled CPU binary")
     parser.add_argument("--node", default=shutil.which("node"))
     args = parser.parse_args()
     if not args.node:
         parser.error("Node 18+ must already be installed")
     node = Path(args.node).resolve(strict=True)
-    ncr = args.ncr.resolve(strict=True)
-    print("Native ncr SHA256:", hashlib.sha256(ncr.read_bytes()).hexdigest(), flush=True)
-    with tempfile.TemporaryDirectory(prefix="nc-js-sdk-smoke-") as directory:
+    nsr = args.nsr.resolve(strict=True)
+    print("Native nsr SHA256:", hashlib.sha256(nsr.read_bytes()).hexdigest(), flush=True)
+    with tempfile.TemporaryDirectory(prefix="ns-js-sdk-smoke-") as directory:
         temp = Path(directory)
         weights, tokenizer = fixture(temp)
         logs = temp / "server.log"
         with logs.open("xb") as log:
             server = subprocess.Popen(
-                [str(ncr), "serve", str(weights), "--tokenizer", str(tokenizer),
+                [str(nsr), "serve", str(weights), "--tokenizer", str(tokenizer),
                  "--backend", "cpu-scalar", "--threads", "1",
                  "--host", "127.0.0.1", "--port", "0", "--alias", "tiny-sdk"],
                 cwd=temp, stdout=log, stderr=subprocess.STDOUT)

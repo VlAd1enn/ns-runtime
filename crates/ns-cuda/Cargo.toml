@@ -1,0 +1,19 @@
+[package]
+name = "ns-cuda"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Neural Systems Runtime NVIDIA CUDA GPU backend via dynamic CUDA Driver API + pure-Rust PTX JIT (zero nvcc dependency)"
+
+[dependencies]
+ns-core = { path = "../ns-core" }
+
+[dev-dependencies]
+ns-autograd = { path = "../ns-autograd" }
+ns-optim = { path = "../ns-optim" }
+ns-quant = { path = "../ns-quant" }
+
+[lints]
+workspace = true

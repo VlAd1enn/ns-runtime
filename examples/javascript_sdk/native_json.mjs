@@ -152,7 +152,7 @@ export function toolMessage(message, tools, expectedId) {
       !dense(message.tool_calls, 1) || message.tool_calls.length !== 1) throw new TypeError("invalid tool proposal message");
   const call = message.tool_calls[0];
   if (!only(call, ["id", "type", "function"]) || !validText(call.id, 1, 128) ||
-      !/^call_nc-(?:0|[1-9][0-9]{0,19})-[1-9][0-9]{0,19}$/.test(call.id) ||
+      !/^call_ns-(?:0|[1-9][0-9]{0,19})-[1-9][0-9]{0,19}$/.test(call.id) ||
       call.id.slice(8).split("-").some(part => BigInt(part) > 18446744073709551615n) ||
       (expectedId !== undefined && call.id !== expectedId) ||
       call.type !== "function" || !only(call.function, ["name", "arguments"]) ||

@@ -25,5 +25,5 @@
 *.jpg binary
 *.zip binary
 *.gguf binary
-*.ncm binary
+*.nsm binary
 *.safetensors binary

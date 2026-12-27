@@ -28,7 +28,7 @@ def mock_server(finish=True, slow=False):
             seen.append((self.path, None))
             self.send_response(200)
             self.end_headers()
-            self.wfile.write(b'{"runtime":"neurocore","model":"fixture","ready":true}')
+            self.wfile.write(b'{"runtime":"neural_systems","model":"fixture","ready":true}')
 
         def do_POST(self):
             seen.append((self.path, json.loads(self.rfile.read(int(self.headers['Content-Length'])))))
@@ -64,8 +64,8 @@ def mock_server(finish=True, slow=False):
 
 def editor_binary(native):
     if native:
-        return os.environ.get('NC_TEST_NVIM') or shutil.which('nvim')
-    return os.environ.get('NC_TEST_VIM') or shutil.which('vim')
+        return os.environ.get('NS_TEST_NVIM') or shutil.which('nvim')
+    return os.environ.get('NS_TEST_VIM') or shutil.which('vim')
 
 
 class AsyncTests(unittest.TestCase):
@@ -101,26 +101,26 @@ class AsyncTests(unittest.TestCase):
         with mock_server() as (port, seen, _), tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / 'diff.vim'
             script.write_text(
-                'set encoding=utf-8\nset nomore\nluafile integrations/neovim/plugin/neurocore.lua\n'
-                f'let g:neurocore_port = {port}\n'
+                'set encoding=utf-8\nset nomore\nluafile integrations/neovim/plugin/neural_systems.lua\n'
+                f'let g:neural_systems_port = {port}\n'
                 'function! WaitForDiff() abort\n'
                 '  for i in range(250)\n'
-                '    if get(b:,"neurocore_ready",0) | return 1 | endif\n'
+                '    if get(b:,"neural_systems_ready",0) | return 1 | endif\n'
                 '    sleep 20m\n'
                 '  endfor\n'
                 '  return 0\n'
                 'endfunction\n'
                 'let source = ["outside-left", "old α", "old β", "X", "Y", "outside-right"]\n'
                 'call setline(1, source)\nlet sourcewin=win_getid()\nlet tick=b:changedtick\n'
-                'NCFix!\ncall assert_equal(sourcewin, win_getid())\n'
-                '2,3NCFix! check this\ncall assert_true(WaitForDiff())\n'
+                'NSFix!\ncall assert_equal(sourcewin, win_getid())\n'
+                '2,3NSFix! check this\ncall assert_true(WaitForDiff())\n'
                 'call assert_match("^--- a/selection.*source lines 2-3", getline(1))\n'
                 'call assert_match("^+++ b/selection", getline(2))\n'
                 'call assert_match("^@@ -1,2 +1,2 @@", getline(3))\n'
                 'call assert_equal(["-old α", "-old β", "+X", "+Y"], getline(4,"$"))\n'
                 'call assert_false(&l:modifiable)\ncall assert_false(&l:modeline)\n'
-                'NCAccept\ncall assert_notequal(sourcewin, win_getid())\nclose\n'
-                '4,5NCRefactor!\ncall assert_true(WaitForDiff())\n'
+                'NSAccept\ncall assert_notequal(sourcewin, win_getid())\nclose\n'
+                '4,5NSRefactor!\ncall assert_true(WaitForDiff())\n'
                 'call assert_equal(["No line changes in the selected range."], getline(1,"$"))\n'
                 'close\ncall assert_equal(tick,b:changedtick)\ncall assert_equal(source,getline(1,"$"))\n'
                 'if !empty(v:errors) | for err in v:errors | echom err | endfor | cquit 1 | endif\nqa!\n',
@@ -142,11 +142,11 @@ class AsyncTests(unittest.TestCase):
             self.skipTest("requested editor not installed")
         with mock_server(slow=True) as (port, seen, _), tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / 'async.vim'
-            plugin = 'luafile integrations/neovim/plugin/neurocore.lua' if native else 'source integrations/vim/plugin/neurocore.vim'
-            accept = 'NCAccept' if native else 'NeuroCoreAccept'
+            plugin = 'luafile integrations/neovim/plugin/neural_systems.lua' if native else 'source integrations/vim/plugin/neural_systems.vim'
+            accept = 'NSAccept' if native else 'NeuralSystemsAccept'
             script.write_text(
                 'set encoding=utf-8\nset nomore\n' + plugin + '\n'
-                f'let g:neurocore_port = {port}\n'
+                f'let g:neural_systems_port = {port}\n'
                 'function! WaitFor(pattern) abort\n'
                 '  for i in range(250)\n'
                 '    if join(getline(1,"$"),"\\n") =~# a:pattern | return 1 | endif\n'
@@ -156,14 +156,14 @@ class AsyncTests(unittest.TestCase):
                 'endfunction\n'
                 'function! WaitReady() abort\n'
                 '  for i in range(250)\n'
-                '    if get(b:,"neurocore_ready",0) | return 1 | endif\n'
+                '    if get(b:,"neural_systems_ready",0) | return 1 | endif\n'
                 '    sleep 20m\n'
                 '  endfor\n'
                 '  return 0\n'
                 'endfunction\n'
                 'call setline(1, ["alpha","beforeAFTER"])\n'
                 'call cursor(2,7)\nlet sourcewin=win_getid()\n'
-                'NCComplete\n'
+                'NSComplete\n'
                 'call assert_notequal(sourcewin, win_getid())\n'
                 'call assert_true(WaitFor("^X$"))\n'  # partial delta before final
                 f'{accept}\n'
@@ -173,23 +173,23 @@ class AsyncTests(unittest.TestCase):
                 f'{accept}\n'
                 'call assert_equal(sourcewin,win_getid())\n'
                 'call assert_equal(["alpha","beforeX","YAFTER"],getline(1,"$"))\n'
-                '1,1NCExplain\n'
+                '1,1NSExplain\n'
                 'call assert_true(WaitFor("X\\nY"))\ncall assert_true(WaitReady())\n'
                 f'{accept}\n'
                 'call assert_notequal(sourcewin,win_getid())\nclose\n'
                 'call assert_equal(["alpha","beforeX","YAFTER"],getline(1,"$"))\n'
-                'NCComplete\ncall assert_true(WaitFor("^X$"))\nNCCancel\n'
+                'NSComplete\ncall assert_true(WaitFor("^X$"))\nNSCancel\n'
                 f'{accept}\n'
                 'call assert_notequal(sourcewin,win_getid())\nclose\n'
                 'call assert_equal(["alpha","beforeX","YAFTER"],getline(1,"$"))\n'
-                'NCComplete\nlet previewwin=win_getid()\ncall assert_true(WaitFor("^X$"))\n'
+                'NSComplete\nlet previewwin=win_getid()\ncall assert_true(WaitFor("^X$"))\n'
                 'call win_gotoid(sourcewin)\ncall setline(1,"changed")\n'
                 'doautocmd TextChanged\ncall win_gotoid(previewwin)\n'
                 'call assert_true(WaitFor("Source changed"))\n'
                 f'{accept}\n'
                 'call assert_notequal(sourcewin,win_getid())\nclose\n'
                 'call assert_equal(["changed","beforeX","YAFTER"],getline(1,"$"))\n'
-                'NCStatus\ncall assert_true(WaitFor("model: fixture"))\nclose\n'
+                'NSStatus\ncall assert_true(WaitFor("model: fixture"))\nclose\n'
                 'if !empty(v:errors) | for err in v:errors | echom err | endfor | cquit 1 | endif\nqa!\n',
                 encoding='utf-8')
             mode = ['--headless', '-u', 'NONE'] if native else ['-es', '-Nu', 'NONE']

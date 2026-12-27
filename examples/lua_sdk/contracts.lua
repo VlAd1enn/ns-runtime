@@ -1,5 +1,5 @@
-local J=require("nc_json")
-local NC=require("neurocore")
+local J=require("ns_json")
+local NS=require("neural_systems")
 local function rejects(fn,kind)
   local ok,e=pcall(fn); assert(not ok,"expected rejection")
   if kind then assert(type(e)=="table" and e.kind==kind,tostring(e)) end
@@ -12,15 +12,15 @@ for _,bad in ipairs({'{"a":1,"a":2}','"\\uD800"','"\\uDC00"','[1,]','01','1e','1
 end
 rejects(function() J.encode({x=math.huge}) end)
 rejects(function() J.encode(J.array({[2]="sparse"})) end)
-rejects(function() NC.new{port=65536} end)
-rejects(function() NC.new{port=false} end)
-rejects(function() NC.new(false) end)
-local H=require("nc_http")
+rejects(function() NS.new{port=65536} end)
+rejects(function() NS.new{port=false} end)
+rejects(function() NS.new(false) end)
+local H=require("ns_http")
 rejects(function() H.request({port=8080,timeout_ms=1000},"POST","/v1/tasks","{}") end)
 rejects(function() H.request({port=8080,timeout_ms=1000,key="bad"..string.char(13,10).."header"},"GET","/health") end,"invalid_bearer")
-rejects(function() NC.new{base_url="http://example.invalid"} end)
-rejects(function() NC.new{api_key="fixture\r\nbad"} end)
-local c=NC.new{port=assert(tonumber(arg[1])),api_key="fixture-key",timeout_ms=5000}
+rejects(function() NS.new{base_url="http://example.invalid"} end)
+rejects(function() NS.new{api_key="fixture\r\nbad"} end)
+local c=NS.new{port=assert(tonumber(arg[1])),api_key="fixture-key",timeout_ms=5000}
 assert(c.key==nil and c.api_key==nil)
 assert(c:models()[1].id=="fixture" and c:status().model_loaded)
 rejects(function() c:generate("fixture","x",{max_tokens=0}) end)

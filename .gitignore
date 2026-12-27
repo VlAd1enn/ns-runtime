@@ -19,9 +19,9 @@
 *.pth
 *.safetensors
 *.gguf
-*.ncm
-*.nck
-*.ncla
+*.nsm
+*.nsk
+*.nsla
 *.onnx
 
 # Raw telemetry & transient benchmark outputs

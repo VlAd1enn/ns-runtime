@@ -1,0 +1,16 @@
+[package]
+name = "ns-quant"
+description = "Pure Rust FP16, BF16, Q8_0, and Q4_0 quantization, dequantization, and fused dot/GEMV kernels for Neural Systems Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ns-core = { path = "../ns-core" }
+
+[lints]
+workspace = true

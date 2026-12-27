@@ -4,9 +4,9 @@
 //! - `ci`              : format check, clippy (CPU + CUDA), feature matrix, no_std check, tests, release builds
 //! - `audit`           : exact LOC per language, embedded PTX breakout, unsafe blocks, and FFI audit
 //! - `language-report` : regenerates `LANGUAGE_REPORT.md` from live workspace audit
-//! - `bench [model]`   : runs `ncr bench` on release binary
+//! - `bench [model]`   : runs `nsr bench` on release binary
 //! - `parity`          : runs CPU SIMD, GGUF, multi-architecture, and CUDA differential parity suites
-//! - `test-models`     : runs `ncr verify` & `ncr tokenizer-test` on available cached models
+//! - `test-models`     : runs `nsr verify` & `nsr tokenizer-test` on available cached models
 //! - `package`         : builds & packages fresh CPU, CUDA, and SDK archives in dist/ (or --dist DIR)
 //! - `verify-release`  : extracts archives (optionally --dist DIR) into isolated temp dirs, scans for leaks, runs stripped-PATH E2E tests
 
@@ -189,7 +189,7 @@ fn collect_audit(root: &Path) -> Result<AuditSummary, String> {
         let content = fs::read_to_string(&path).map_err(|e| e.to_string())?;
         let (code, total) = count_code_lines(&content, lang);
 
-        if rel.starts_with("crates/nc-cuda/src/ptx") && rel.ends_with(".rs") {
+        if rel.starts_with("crates/ns-cuda/src/ptx") && rel.ends_with(".rs") {
             embedded_ptx_lines += count_embedded_ptx_lines(&content);
         }
 
@@ -260,7 +260,7 @@ fn cmd_audit(root: &Path) -> Result<(), String> {
     let pure_rust_no_ptx = rust_prod.saturating_sub(a.embedded_ptx_lines);
     let pure_rust_pct = (pure_rust_no_ptx as f64) * 100.0 / (prod_total.max(1) as f64);
 
-    println!("=== NeuroCore Language & Unsafe Audit ===");
+    println!("=== Neural Systems Language & Unsafe Audit ===");
     println!(
         "Workspace Crates      : {} (including xtask)",
         a.crate_count
@@ -278,7 +278,7 @@ fn cmd_audit(root: &Path) -> Result<(), String> {
         "Production Rust Share (by source file)      : {rust_pct:.2}% ({rust_prod} / {prod_total} LOC)"
     );
     println!(
-        "  - Embedded PTX ISA (crates/nc-cuda/src/ptx*.rs): {} lines ({:.2}% of prod)",
+        "  - Embedded PTX ISA (crates/ns-cuda/src/ptx*.rs): {} lines ({:.2}% of prod)",
         a.embedded_ptx_lines,
         (a.embedded_ptx_lines as f64) * 100.0 / (prod_total.max(1) as f64)
     );
@@ -347,7 +347,7 @@ fn cmd_language_report(root: &Path) -> Result<(), String> {
     let mut md = String::new();
     let _ = writeln!(
         md,
-        "# NeuroCore ML / NC Runtime — Language Composition Report (`LANGUAGE_REPORT.md`)\n"
+        "# Neural Systems ML / NS Runtime — Language Composition Report (`LANGUAGE_REPORT.md`)\n"
     );
     let _ = writeln!(
         md,
@@ -382,19 +382,19 @@ fn cmd_language_report(root: &Path) -> Result<(), String> {
     );
     let _ = writeln!(
         md,
-        "| **PTX ISA (embedded in `crates/nc-cuda/src/ptx*.rs`)** | *(PTX Rust modules)* | {} | {:.2}% |",
+        "| **PTX ISA (embedded in `crates/ns-cuda/src/ptx*.rs`)** | *(PTX Rust modules)* | {} | {:.2}% |",
         a.embedded_ptx_lines, ptx_pct
     );
     let _ = writeln!(
         md,
-        "| **C Header (`crates/nc-ffi/include/neurocore.h` public C ABI)** | {} | {} | {:.2}% |",
+        "| **C Header (`crates/ns-ffi/include/neural_systems.h` public C ABI)** | {} | {} | {:.2}% |",
         a.prod_langs.get("C").map_or(0, |v| v.files),
         c_prod,
         c_pct
     );
     let _ = writeln!(
         md,
-        "| **C++ Header (`crates/nc-ffi/include/neurocore.hpp` C++17 adapter)** | {} | {} | {:.2}% |",
+        "| **C++ Header (`crates/ns-ffi/include/neural_systems.hpp` C++17 adapter)** | {} | {} | {:.2}% |",
         a.prod_langs.get("C++").map_or(0, |v| v.files),
         cpp_prod,
         cpp_pct
@@ -418,7 +418,7 @@ fn cmd_language_report(root: &Path) -> Result<(), String> {
     );
     let _ = writeln!(
         md,
-        "- **CPU-only runtime & training Rust share (excluding optional `nc-cuda` PTX):** `{cpu_only_rust_pct:.2}%` (`{pure_rust_no_ptx}` / `{cpu_only_total}` LOC)"
+        "- **CPU-only runtime & training Rust share (excluding optional `ns-cuda` PTX):** `{cpu_only_rust_pct:.2}%` (`{pure_rust_no_ptx}` / `{cpu_only_total}` LOC)"
     );
     let _ = writeln!(
         md,
@@ -426,7 +426,7 @@ fn cmd_language_report(root: &Path) -> Result<(), String> {
     );
     let _ = writeln!(
         md,
-        "- **Technical Justification (Spec §03 & §06):** Embedded PTX 7.0 kernels across `crates/nc-cuda/src/ptx*.rs` (`{}` lines) live solely inside the optional `nc-cuda` crate so GPU inference and training run natively via dynamic `nvcuda.dll` JIT on RTX 3070M (`sm_86`) without `nvcc`, CUDA Toolkit, or unstable nightly toolchains.\n",
+        "- **Technical Justification (Spec §03 & §06):** Embedded PTX 7.0 kernels across `crates/ns-cuda/src/ptx*.rs` (`{}` lines) live solely inside the optional `ns-cuda` crate so GPU inference and training run natively via dynamic `nvcuda.dll` JIT on RTX 3070M (`sm_86`) without `nvcc`, CUDA Toolkit, or unstable nightly toolchains.\n",
         a.embedded_ptx_lines
     );
 
@@ -518,7 +518,7 @@ fn cmd_ci(root: &Path) -> Result<(), String> {
             "--workspace",
             "--all-targets",
             "--features",
-            "nc-cli/cuda",
+            "ns-cli/cuda",
             "--",
             "-D",
             "warnings",
@@ -527,17 +527,17 @@ fn cmd_ci(root: &Path) -> Result<(), String> {
     run_step(
         root,
         "cargo",
-        &["check", "-p", "nc-core", "--no-default-features"],
+        &["check", "-p", "ns-core", "--no-default-features"],
     )?;
     run_step(
         root,
         "cargo",
-        &["check", "-p", "nc-cli", "--no-default-features"],
+        &["check", "-p", "ns-cli", "--no-default-features"],
     )?;
     run_step(
         root,
         "cargo",
-        &["check", "-p", "nc-train", "--no-default-features"],
+        &["check", "-p", "ns-train", "--no-default-features"],
     )?;
     run_step(root, "cargo", &["test", "--workspace"])?;
     // CUDA parity test runs gracefully (or verifies on NVIDIA GPU if present)
@@ -547,7 +547,7 @@ fn cmd_ci(root: &Path) -> Result<(), String> {
         &[
             "test",
             "-p",
-            "nc-model",
+            "ns-model",
             "--features",
             "cuda",
             "--test",
@@ -558,12 +558,12 @@ fn cmd_ci(root: &Path) -> Result<(), String> {
     run_step(
         root,
         "cargo",
-        &["build", "--release", "-p", "nc-cli", "--features", "cuda"],
+        &["build", "--release", "-p", "ns-cli", "--features", "cuda"],
     )?;
     run_step(
         root,
         "cargo",
-        &["build", "--release", "-p", "nc-train", "--examples"],
+        &["build", "--release", "-p", "ns-train", "--examples"],
     )?;
     println!("=== xtask ci: ALL CHECKS PASSED ===");
     Ok(())
@@ -573,12 +573,12 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
     run_step(
         root,
         "cargo",
-        &["test", "-p", "nc-cpu", "--test", "cpu_differential"],
+        &["test", "-p", "ns-cpu", "--test", "cpu_differential"],
     )?;
     run_step(
         root,
         "cargo",
-        &["test", "-p", "nc-cpu", "--test", "gguf_simd_differential"],
+        &["test", "-p", "ns-cpu", "--test", "gguf_simd_differential"],
     )?;
     run_step(
         root,
@@ -586,7 +586,7 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
         &[
             "test",
             "-p",
-            "nc-model",
+            "ns-model",
             "--test",
             "universal_architectures",
         ],
@@ -594,7 +594,7 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
     run_step(
         root,
         "cargo",
-        &["test", "-p", "nc-cuda", "--test", "cuda_kernels_parity"],
+        &["test", "-p", "ns-cuda", "--test", "cuda_kernels_parity"],
     )?;
     run_step(
         root,
@@ -602,7 +602,7 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
         &[
             "test",
             "-p",
-            "nc-model",
+            "ns-model",
             "--features",
             "cuda",
             "--test",
@@ -615,7 +615,7 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
         &[
             "test",
             "-p",
-            "nc-cuda",
+            "ns-cuda",
             "--test",
             "cuda_train_kernels_parity",
         ],
@@ -626,7 +626,7 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
         &[
             "test",
             "-p",
-            "nc-cuda",
+            "ns-cuda",
             "--test",
             "cuda_train_v3_native_half_parity",
         ],
@@ -637,7 +637,7 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
         &[
             "test",
             "-p",
-            "nc-cuda",
+            "ns-cuda",
             "--test",
             "cuda_flash_v2_tiled_parity",
             "--",
@@ -647,7 +647,7 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
     run_step(
         root,
         "cargo",
-        &["test", "-p", "nc-cuda", "--test", "cuda_fusion_v3_parity"],
+        &["test", "-p", "ns-cuda", "--test", "cuda_fusion_v3_parity"],
     )?;
     run_step(
         root,
@@ -655,7 +655,7 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
         &[
             "test",
             "-p",
-            "nc-train",
+            "ns-train",
             "--test",
             "cpu_vs_cuda_train_parity",
         ],
@@ -665,13 +665,13 @@ fn cmd_parity(root: &Path) -> Result<(), String> {
 }
 
 fn cmd_bench(root: &Path, extra: &[String]) -> Result<(), String> {
-    run_step(root, "cargo", &["build", "--release", "-p", "nc-cli"])?;
-    let exe = root.join("target/release/ncr.exe");
+    run_step(root, "cargo", &["build", "--release", "-p", "ns-cli"])?;
+    let exe = root.join("target/release/nsr.exe");
     let exe_str = exe.to_string_lossy().to_string();
     if extra.is_empty() {
-        let default_model = root.join("models_cache/rustai_100m_q8.ncm");
+        let default_model = root.join("models_cache/rustai_100m_q8.nsm");
         if !default_model.exists() {
-            return Err("usage: cargo run -p xtask -- bench <model_path> [ncr bench args]".into());
+            return Err("usage: cargo run -p xtask -- bench <model_path> [nsr bench args]".into());
         }
         let m_str = default_model.to_string_lossy().to_string();
         return run_step(root, &exe_str, &["bench", &m_str, "--runs", "3"]);
@@ -687,9 +687,9 @@ fn cmd_test_models(root: &Path) -> Result<(), String> {
     run_step(
         root,
         "cargo",
-        &["build", "--release", "-p", "nc-cli", "--features", "cuda"],
+        &["build", "--release", "-p", "ns-cli", "--features", "cuda"],
     )?;
-    let exe = root.join("target/release/ncr.exe");
+    let exe = root.join("target/release/nsr.exe");
     let exe_str = exe.to_string_lossy().to_string();
 
     let candidates = [
@@ -729,14 +729,14 @@ fn archive_step(root: &Path, src: &Path, dst: &Path, extract: bool) -> Result<()
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(e.to_string()),
         }
-        "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($env:NC_ZIP_IN, $env:NC_ZIP_OUT)"
+        "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($env:NS_ZIP_IN, $env:NS_ZIP_OUT)"
     } else {
-        "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory($env:NC_ZIP_IN, $env:NC_ZIP_OUT)"
+        "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory($env:NS_ZIP_IN, $env:NS_ZIP_OUT)"
     };
     let status = Command::new("powershell")
         .current_dir(root)
-        .env("NC_ZIP_IN", src)
-        .env("NC_ZIP_OUT", dst)
+        .env("NS_ZIP_IN", src)
+        .env("NS_ZIP_OUT", dst)
         .args(["-NonInteractive", "-NoProfile", "-Command", script])
         .status()
         .map_err(|e| e.to_string())?;
@@ -750,26 +750,26 @@ fn archive_step(root: &Path, src: &Path, dst: &Path, extract: bool) -> Result<()
 }
 
 const CLI_BINS: &[&str] = &[
-    "ncr.exe",
-    "nc.exe",
-    "nc_acp.exe",
-    "nc_mcp.exe",
-    "nc_lsp.exe",
-    "nc_ipc.exe",
+    "nsr.exe",
+    "ns.exe",
+    "ns_acp.exe",
+    "ns_mcp.exe",
+    "ns_lsp.exe",
+    "ns_ipc.exe",
 ];
 const SDK_FILES: &[&str] = &[
-    "bin/nc_ffi.dll",
-    "include/neurocore.h",
-    "include/neurocore.hpp",
+    "bin/ns_ffi.dll",
+    "include/neural_systems.h",
+    "include/neural_systems.hpp",
     "examples/c_embed.c",
     "examples/basic_inference.rs",
     "README.txt",
 ];
-const IMPORT_LIBS: &[&str] = &["lib/nc_ffi.dll.lib", "lib/libnc_ffi.dll.a"];
+const IMPORT_LIBS: &[&str] = &["lib/ns_ffi.dll.lib", "lib/libnc_ffi.dll.a"];
 const ARCHIVES: [&str; 3] = [
-    "NC-Runtime-Windows-x64-CPU.zip",
-    "NC-Runtime-Windows-x64-CUDA.zip",
-    "NC-Runtime-SDK.zip",
+    "NS-Runtime-Windows-x64-CPU.zip",
+    "NS-Runtime-Windows-x64-CUDA.zip",
+    "NS-Runtime-SDK.zip",
 ];
 
 fn release_dir(root: &Path, args: &[String]) -> Result<PathBuf, String> {
@@ -785,7 +785,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(parent: &Path) -> Result<Self, String> {
         for n in 0..100 {
-            let path = parent.join(format!("nc_staging_{}_{}", std::process::id(), n));
+            let path = parent.join(format!("ns_staging_{}_{}", std::process::id(), n));
             match fs::create_dir(&path) {
                 Ok(()) => return Ok(Self(path)),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
@@ -802,7 +802,7 @@ impl Drop for Scratch {
 }
 
 fn runtime_bins() -> impl Iterator<Item = &'static str> {
-    CLI_BINS.iter().copied().chain(["nct.exe"])
+    CLI_BINS.iter().copied().chain(["nst.exe"])
 }
 
 fn stage_runtime(bin: &Path, dest: &Path) -> Result<(), String> {
@@ -814,7 +814,7 @@ fn stage_runtime(bin: &Path, dest: &Path) -> Result<(), String> {
 
 // Name each expected target so a stale executable cannot hide a removed Cargo bin.
 fn build_cli(root: &Path, cuda: bool) -> Result<(), String> {
-    let mut args = vec!["-p", "nc-cli"];
+    let mut args = vec!["-p", "ns-cli"];
     for name in CLI_BINS {
         args.extend(["--bin", name.trim_end_matches(".exe")]);
     }
@@ -858,23 +858,23 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<(), String> {
     build_cli(root, false)?;
     guarded_build(
         root,
-        &["-p", "nc-train", "--bin", "nct", "--no-default-features"],
+        &["-p", "ns-train", "--bin", "nst", "--no-default-features"],
     )?;
     let cpu_stage = stage.join("cpu");
     stage_runtime(&bin, &cpu_stage)?;
     let cpu_readme = format!(
-        "NeuroCore ML / NC Runtime v{} — Windows x64 CPU Portable Edition\n\
+        "Neural Systems ML / NS Runtime v{} — Windows x64 CPU Portable Edition\n\
          =================================================================\n\
          Zero external dependencies: no Python, no PyTorch, no CUDA Toolkit required.\n\
-         Includes nc.exe, ncr.exe, nct.exe, nc_acp.exe, nc_mcp.exe, nc_lsp.exe and nc_ipc.exe.\n\
+         Includes ns.exe, nsr.exe, nst.exe, ns_acp.exe, ns_mcp.exe, ns_lsp.exe and ns_ipc.exe.\n\
          Runtime CPUID dispatch automatically activates AVX-512 / AVX2+FMA+F16C / scalar fallback.\n\n\
          Quick Start:\n\
-           nc.exe --help\n\
-           ncr.exe devices\n\
-           ncr.exe doctor\n\
-           ncr.exe chat <model.gguf | model.ncm | model_dir>\n\
-           nct.exe doctor\n\
-           nct.exe benchmark --preset 5m --backend cpu --seq-len 128\n",
+           ns.exe --help\n\
+           nsr.exe devices\n\
+           nsr.exe doctor\n\
+           nsr.exe chat <model.gguf | model.nsm | model_dir>\n\
+           nst.exe doctor\n\
+           nst.exe benchmark --preset 5m --backend cpu --seq-len 128\n",
         env!("CARGO_PKG_VERSION")
     );
     fs::write(cpu_stage.join("README.txt"), cpu_readme).map_err(|e| e.to_string())?;
@@ -885,22 +885,22 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<(), String> {
     // 2. CUDA + Hybrid Portable Build (Dynamic nvcuda.dll + cublas64_12.dll, ZERO nvcc required)
     println!("=== [2/3] Building CUDA + Hybrid Portable Release ===");
     build_cli(root, true)?;
-    guarded_build(root, &["-p", "nc-train", "--bin", "nct"])?;
+    guarded_build(root, &["-p", "ns-train", "--bin", "nst"])?;
     let cuda_stage = stage.join("cuda");
     stage_runtime(&bin, &cuda_stage)?;
     let cuda_readme = format!(
-        "NeuroCore ML / NC Runtime v{} — Windows x64 CUDA + Hybrid Portable Edition\n\
+        "Neural Systems ML / NS Runtime v{} — Windows x64 CUDA + Hybrid Portable Edition\n\
          ===========================================================================\n\
          Loads NVIDIA Driver (`nvcuda.dll`) dynamically and JIT-compiles built-in PTX kernels,\n\
          with optional dynamic cuBLAS 12 Tensor Core acceleration (`cublas64_12.dll`).\n\
-         Includes nc.exe, ncr.exe, nct.exe, nc_acp.exe, nc_mcp.exe, nc_lsp.exe and nc_ipc.exe.\n\n\
+         Includes ns.exe, nsr.exe, nst.exe, ns_acp.exe, ns_mcp.exe, ns_lsp.exe and ns_ipc.exe.\n\n\
          Quick Start:\n\
-           nc.exe --help\n\
-           ncr.exe doctor --cuda\n\
-           ncr.exe chat <model.gguf> --backend cuda\n\
-           nct.exe doctor\n\
-           nct.exe estimate --preset 100m --precision bf16 --grad-ckpt\n\
-           nct.exe benchmark --preset 5m --backend cuda --precision bf16\n",
+           ns.exe --help\n\
+           nsr.exe doctor --cuda\n\
+           nsr.exe chat <model.gguf> --backend cuda\n\
+           nst.exe doctor\n\
+           nst.exe estimate --preset 100m --precision bf16 --grad-ckpt\n\
+           nst.exe benchmark --preset 5m --backend cuda --precision bf16\n",
         env!("CARGO_PKG_VERSION")
     );
     fs::write(cuda_stage.join("README.txt"), cuda_readme).map_err(|e| e.to_string())?;
@@ -910,50 +910,50 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<(), String> {
 
     // 3. C ABI SDK Release Archive
     println!("=== [3/3] Building C ABI SDK Release ===");
-    guarded_build(root, &["-p", "nc-ffi"])?;
+    guarded_build(root, &["-p", "ns-ffi"])?;
     let sdk_stage = stage.join("sdk");
-    let dll_src = bin.join("nc_ffi.dll");
+    let dll_src = bin.join("ns_ffi.dll");
     let dll_bytes = fs::metadata(&dll_src).map_or(0, |m| m.len());
-    println!("Built portable nc_ffi.dll: {dll_bytes} bytes");
-    copy_file(&dll_src, &sdk_stage.join("bin/nc_ffi.dll"))?;
+    println!("Built portable ns_ffi.dll: {dll_bytes} bytes");
+    copy_file(&dll_src, &sdk_stage.join("bin/ns_ffi.dll"))?;
     let mut import_lib_note = String::new();
-    let msvc_lib = bin.join("nc_ffi.dll.lib");
+    let msvc_lib = bin.join("ns_ffi.dll.lib");
     let gnu_lib = bin.join("libnc_ffi.dll.a");
     if msvc_lib.is_file() {
-        copy_file(&msvc_lib, &sdk_stage.join("lib/nc_ffi.dll.lib"))?;
-        import_lib_note.push_str("  lib/nc_ffi.dll.lib      - MSVC import library\n");
+        copy_file(&msvc_lib, &sdk_stage.join("lib/ns_ffi.dll.lib"))?;
+        import_lib_note.push_str("  lib/ns_ffi.dll.lib      - MSVC import library\n");
     }
     if gnu_lib.is_file() {
         copy_file(&gnu_lib, &sdk_stage.join("lib/libnc_ffi.dll.a"))?;
         import_lib_note.push_str("  lib/libnc_ffi.dll.a     - MinGW/GCC import library\n");
     }
     if import_lib_note.is_empty() {
-        return Err("neither nc_ffi.dll.lib nor libnc_ffi.dll.a found in target/portable".into());
+        return Err("neither ns_ffi.dll.lib nor libnc_ffi.dll.a found in target/portable".into());
     }
     copy_file(
-        &root.join("crates/nc-ffi/include/neurocore.h"),
-        &sdk_stage.join("include/neurocore.h"),
+        &root.join("crates/ns-ffi/include/neural_systems.h"),
+        &sdk_stage.join("include/neural_systems.h"),
     )?;
     copy_file(
-        &root.join("crates/nc-ffi/include/neurocore.hpp"),
-        &sdk_stage.join("include/neurocore.hpp"),
+        &root.join("crates/ns-ffi/include/neural_systems.hpp"),
+        &sdk_stage.join("include/neural_systems.hpp"),
     )?;
     copy_file(
         &root.join("examples/c_embed.c"),
         &sdk_stage.join("examples/c_embed.c"),
     )?;
     copy_file(
-        &root.join("crates/nc-runtime/examples/basic_inference.rs"),
+        &root.join("crates/ns-runtime/examples/basic_inference.rs"),
         &sdk_stage.join("examples/basic_inference.rs"),
     )?;
     let sdk_readme = format!(
-        "NeuroCore Runtime SDK v{} — Stable C ABI & Rust Embedding Kit\n\
+        "Neural Systems Runtime SDK v{} — Stable C ABI & Rust Embedding Kit\n\
          ==============================================================\n\
          Contents:\n\
-           bin/nc_ffi.dll          - Shared C ABI runtime library (Windows x64)\n\
+           bin/ns_ffi.dll          - Shared C ABI runtime library (Windows x64)\n\
          {import_lib_note}\
-           include/neurocore.h     - Stable C/C++ header\n\
-           include/neurocore.hpp   - C++17 ownership adapter\n\
+           include/neural_systems.h     - Stable C/C++ header\n\
+           include/neural_systems.hpp   - C++17 ownership adapter\n\
            examples/c_embed.c      - Minimal C embedding example\n\
            examples/basic_inference.rs - Native Rust API example\n",
         env!("CARGO_PKG_VERSION")
@@ -1108,13 +1108,13 @@ mod tests {
         let temp = Scratch::new(&env::temp_dir()).unwrap();
         let bin = temp.0.join("bin");
         let required = [
-            "nc.exe",
-            "ncr.exe",
-            "nct.exe",
-            "nc_acp.exe",
-            "nc_mcp.exe",
-            "nc_lsp.exe",
-            "nc_ipc.exe",
+            "ns.exe",
+            "nsr.exe",
+            "nst.exe",
+            "ns_acp.exe",
+            "ns_mcp.exe",
+            "ns_lsp.exe",
+            "ns_ipc.exe",
         ];
         for name in required {
             write(&bin, name, name);
@@ -1155,7 +1155,7 @@ mod tests {
             fs::remove_file(dir.join(name)).unwrap();
         }
         write(dir, IMPORT_LIBS[0], "library");
-        write(dir, "include/neurocore.hpp", r"D:\Users\someone\local");
+        write(dir, "include/neural_systems.hpp", r"D:\Users\someone\local");
         assert!(check_manifest(dir, "sdk").is_err());
     }
 

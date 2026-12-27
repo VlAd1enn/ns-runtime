@@ -1,0 +1,23 @@
+[package]
+name = "ns-checkpoint"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ns-amp = { path = "../ns-amp" }
+ns-core = { path = "../ns-core" }
+ns-data = { path = "../ns-data" }
+ns-formats = { path = "../ns-formats" }
+ns-nn = { path = "../ns-nn" }
+ns-optim = { path = "../ns-optim" }
+
+[dev-dependencies]
+ns-autograd = { path = "../ns-autograd" }
+
+[lints]
+workspace = true

@@ -1,13 +1,13 @@
 # Hybrid CPU + GPU Compute v2 & Hardware Adaptation (`docs/hybrid-compute.md`)
 
 **Introduced:** `v0.19.0` (Phase IV, Spec §13)  
-**Primary Crates:** `nc-cuda` (`plan.rs`), `nc-model` (`cuda_exec.rs`), `nc-runtime` (`model.rs`), `nc-cpu` (`simd_x86.rs`)
+**Primary Crates:** `ns-cuda` (`plan.rs`), `ns-model` (`cuda_exec.rs`), `ns-runtime` (`model.rs`), `ns-cpu` (`simd_x86.rs`)
 
 ---
 
-## 1. Unified Single-Engine Architecture (No Separate "NC Lite")
+## 1. Unified Single-Engine Architecture (No Separate "NS Lite")
 
-NeuroCore ML runs as a single binary (`ncr` / `nct`) that smoothly adapts across:
+Neural Systems ML runs as a single binary (`nsr` / `nst`) that smoothly adapts across:
 - **Weak CPU-only laptops (no GPU):** Scalar fallback → AVX2/FMA/F16C → AVX-512 SIMD with `_mm_prefetch` software cache-line prefetching and AVX2 integer dot-product (`_mm256_maddubs_epi16` / `_mm256_madd_epi16`) (`CPU Backend v3`).
 - **Mid-range / constrained VRAM GPUs (4–8 GB):** Automatic Hybrid layer offload (`CudaExecutionPlan::plan_v2`) splitting layers between GPU VRAM and host RAM without OOM.
 - **Full-GPU RTX acceleration:** All layers, compressed KV-cache, and CUDA Graphs resident on GPU.

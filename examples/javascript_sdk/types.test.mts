@@ -1,8 +1,8 @@
 // Compile only. Exercise the consumer's ESM import, without npm or @types/node.
-import { NeuroCoreClient, NeuroCoreHttpError } from "./neurocore.mjs";
-import type { ChatRequest, ChatChunk, FinishReason, TokenUsage, StructuredFormat, ToolDefinition } from "./neurocore.mjs";
+import { NeuralSystemsClient, NeuralSystemsHttpError } from "./neural_systems.mjs";
+import type { ChatRequest, ChatChunk, FinishReason, TokenUsage, StructuredFormat, ToolDefinition } from "./neural_systems.mjs";
 
-export async function transcript(client: NeuroCoreClient, signal: AbortSignal) {
+export async function transcript(client: NeuralSystemsClient, signal: AbortSignal) {
   const [m] = await client.models({ signal });
   if (!m) throw new Error("no resident model");
   const request = {
@@ -12,7 +12,7 @@ export async function transcript(client: NeuroCoreClient, signal: AbortSignal) {
   } as const satisfies ChatRequest;
   const single = await client.chat(request, { signal });
   const reason: FinishReason = single.choices[0].finish_reason;
-  const ms: number = single.nc_stats.ttft_ms;
+  const ms: number = single.ns_stats.ttft_ms;
   let text = "", usage: TokenUsage | undefined;
   for await (const frame of client.streamChat(request, { signal, includeUsage: true })) {
     if (frame.usage) {
@@ -26,7 +26,7 @@ export async function transcript(client: NeuroCoreClient, signal: AbortSignal) {
   return { text, ms, reason, usage };
 }
 
-export async function nativeMethods(client: NeuroCoreClient, signal: AbortSignal) {
+export async function nativeMethods(client: NeuralSystemsClient, signal: AbortSignal) {
   const enc = await client.tokenize("hello", { signal });
   const text: string = (await client.detokenize(enc.ids, {model: enc.model, skipSpecial: true})).text;
   const request = {model: enc.model, messages: [{role: "user", content: "Return JSON"}]} as const;
@@ -47,7 +47,7 @@ export async function nativeMethods(client: NeuroCoreClient, signal: AbortSignal
   return {text, parsed:result.value, args:proposal.arguments, continued};
 }
 
-function negativeCases(client: NeuroCoreClient, frame: ChatChunk, req: ChatRequest, err: unknown) {
+function negativeCases(client: NeuralSystemsClient, frame: ChatChunk, req: ChatRequest, err: unknown) {
   // @ts-expect-error No tool messages in this client subset.
   void client.chat({ model: "fixture", messages: [{ role: "tool", content: "x" }] });
   // @ts-expect-error Usage options are for streaming only.
@@ -56,7 +56,7 @@ function negativeCases(client: NeuroCoreClient, frame: ChatChunk, req: ChatReque
   void client.streamChat(req, { includeUsage: "true" });
   // @ts-expect-error A final usage-only frame does not have a first choice.
   void frame.choices[0].delta;
-  if (err instanceof NeuroCoreHttpError) {
+  if (err instanceof NeuralSystemsHttpError) {
     const code: string | undefined = err.code;
     void code;
   }

@@ -1,12 +1,12 @@
 # Universal Inference Architecture (`docs/universal-inference.md`)
 
-NeuroCore Runtime (`v0.6.0`) decouples **container formats**, **model architectures**, **quantization layouts**, **tokenizers**, **chat templates**, and **compute backends** so new LLMs run on the shared `TransformerModel` engine without duplicating runtime code.
+Neural Systems Runtime (`v0.6.0`) decouples **container formats**, **model architectures**, **quantization layouts**, **tokenizers**, **chat templates**, and **compute backends** so new LLMs run on the shared `TransformerModel` engine without duplicating runtime code.
 
-## Architectural Separation (`nc-core::traits`)
+## Architectural Separation (`ns-core::traits`)
 
 | Layer | Trait / Abstraction | Concrete Implementations |
 |---|---|---|
-| **Format & Storage** | `ModelLoader`, `TensorProvider`, `ModelWeights` | `R5m1File` (`.bin`), `NcmFile` (`.ncm`), `SafeTensorsBundle` (single & sharded), `GgufFile` (v2/v3) |
+| **Format & Storage** | `ModelLoader`, `TensorProvider`, `ModelWeights` | `R5m1File` (`.bin`), `NsmFile` (`.nsm`), `SafeTensorsBundle` (single & sharded), `GgufFile` (v2/v3) |
 | **Weight Mapping** | `WeightMapper`, `WeightRole` | `RustAiMapper`, `HfLlamaQwenMapper`, `GgufMapper` |
 | **Architecture** | `ModelArchitecture`, `ModelConfig`, `RopeStyle` | `RustAi`, `Llama` (TinyLlama/Llama-2/3), `Qwen` (Qwen2/2.5/3 Dense) |
 | **Tokenization** | `TokenizerProvider`, `Tokenizer` | `BpeTokenizer` (`R5TK`), `UniversalTokenizer` (HF `tokenizer.json` Byte-Level BPE, SentencePiece BPE, Unigram, GGUF embedded) |
@@ -23,7 +23,7 @@ NeuroCore Runtime (`v0.6.0`) decouples **container formats**, **model architectu
 ## Automatic Detection Pipeline
 
 When `Model::load(path, runtime_cfg)` is invoked:
-1. Detects container format by directory (`config.json` + `*.safetensors`) or 4-byte magic (`R5M1`, `NCM1`, `GGUF`, or single `.safetensors`).
+1. Detects container format by directory (`config.json` + `*.safetensors`) or 4-byte magic (`R5M1`, `NSM1`, `GGUF`, or single `.safetensors`).
 2. Extracts `ModelConfig`, weight roles, quantization dtypes, and embedded or sibling tokenizer.
 3. Validates all dimensions, alignments, and byte bounds before executing any compute kernel.
 4. Builds `CudaExecutionPlan` (if compiled with `--features cuda`) selecting `CpuOnly`, `FullGpu`, or `Hybrid` based on model size, free VRAM, `--gpu-layers`, and `--vram-budget`.

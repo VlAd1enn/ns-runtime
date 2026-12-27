@@ -1,6 +1,6 @@
 """Compile and run the external C ABI against an explicitly built Windows DLL.
 
-Uses the deterministic tiny R5M1/R5TK fixture from nc-server/tests/server_e2e.rs.
+Uses the deterministic tiny R5M1/R5TK fixture from ns-server/tests/server_e2e.rs.
 All fresh files (including copied DLL) are in a private temporary directory.
 No Cargo invocation, installation, model downloads, existing model writes or GPU tests.
 """
@@ -49,7 +49,7 @@ def fixture(directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library-dir", required=True, type=Path,
-                        help="Directory holding the fresh nc_ffi.dll and libnc_ffi.dll.a")
+                        help="Directory holding the fresh ns_ffi.dll and libnc_ffi.dll.a")
     parser.add_argument("--gcc", default=shutil.which("gcc"), help="MinGW GCC executable")
     parser.add_argument("--rust-exe", type=Path, help="Optional already-built Rust SDK smoke executable")
     args = parser.parse_args()
@@ -62,10 +62,10 @@ def main():
     if not objdump.is_file():
         parser.error("objdump.exe not found next to the selected GCC")
     library = args.library_dir.resolve(strict=True)
-    dll = (library / "nc_ffi.dll").resolve(strict=True)
+    dll = (library / "ns_ffi.dll").resolve(strict=True)
     import_lib = (library / "libnc_ffi.dll.a").resolve(strict=True)
     rust_exe = args.rust_exe.resolve(strict=True) if args.rust_exe else None
-    with tempfile.TemporaryDirectory(prefix="nc-sdk-smoke-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="ns-sdk-smoke-") as scratch:
         temp = Path(scratch)
         weights, tokenizer = fixture(temp)
         exe = temp / "c_sdk_smoke.exe"
@@ -73,13 +73,13 @@ def main():
         env = dict(os.environ, PATH=str(gcc.parent) + os.pathsep + os.environ.get("PATH", ""))
         subprocess.run(
             [str(gcc), "-std=c11", "-Wall", "-Wextra", "-Werror",
-             "-I", str(REPO / "crates/nc-ffi/include"), str(ROOT / "smoke.c"),
+             "-I", str(REPO / "crates/ns-ffi/include"), str(ROOT / "smoke.c"),
              str(import_lib), "-o", str(exe)], cwd=temp, env=env, check=True, timeout=60)
         imports = subprocess.check_output([str(objdump), "-p", str(exe)], cwd=temp,
                                           env=env, timeout=10).decode("utf-8", "replace")
-        if not re.search(r"DLL Name:\s+nc_ffi\.dll\b", imports, re.IGNORECASE):
-            raise RuntimeError("consumer did not import nc_ffi.dll (static/incorrect link)")
-        print("Verified dynamic nc_ffi.dll import.", flush=True)
+        if not re.search(r"DLL Name:\s+ns_ffi\.dll\b", imports, re.IGNORECASE):
+            raise RuntimeError("consumer did not import ns_ffi.dll (static/incorrect link)")
+        print("Verified dynamic ns_ffi.dll import.", flush=True)
         subprocess.run([str(exe), str(weights), str(tokenizer), str(temp / "absent.bin")],
                        cwd=temp, env=env, check=True, timeout=30)
         if rust_exe:

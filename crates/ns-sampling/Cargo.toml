@@ -1,0 +1,16 @@
+[package]
+name = "ns-sampling"
+description = "Decoupled deterministic token sampling, penalties, stop sequence detection, and zero-alloc workspace for Neural Systems Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ns-core = { path = "../ns-core" }
+
+[lints]
+workspace = true

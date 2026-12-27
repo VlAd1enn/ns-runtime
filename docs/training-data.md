@@ -1,11 +1,11 @@
 # Training Data Pipeline (`docs/training-data.md`)
 
-`crates/nc-data` implements a zero-dependency, deterministic Rust data pipeline compatible with RustAI's CPT and SFT datasets.
+`crates/ns-data` implements a zero-dependency, deterministic Rust data pipeline compatible with RustAI's CPT and SFT datasets.
 
 ## Supported Dataset Formats
 
 ### 1. Memory-Mapped CPT Token Streams (`BinaryTokenDataset`)
-- Opens `uint16` little-endian token stream files (`*.bin`, e.g., `pretrain_train.bin`, `ru_cpt_train.bin`) via `nc_memory::MmapFile` without loading the corpus into RAM.
+- Opens `uint16` little-endian token stream files (`*.bin`, e.g., `pretrain_train.bin`, `ru_cpt_train.bin`) via `ns_memory::MmapFile` without loading the corpus into RAM.
 - Supports causal sequence slicing (`input_ids[t] -> targets[t + 1]`), deterministic Fisher-Yates epoch shuffling (`SplitMix64`, cross-platform identical), and cursor-based resume (`DataLoaderCursor { epoch, batch_idx, seed }`).
 
 ### 2. Assistant-Only SFT JSONL (`SftJsonlDataset`)

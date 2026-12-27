@@ -43,24 +43,24 @@ jobs:
         run: cargo fmt --all --check
 
       - name: Clippy (CPU workspace)
-        run: cargo clippy --locked --workspace --all-targets --no-default-features --features nc-cli/server -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --no-default-features --features ns-cli/server -- -D warnings
 
       - name: Verify feature matrix (no_std & CPU-only)
         run: |
-          cargo check --locked -p nc-core --no-default-features
-          cargo check --locked -p nc-cli --no-default-features
-          cargo check --locked -p nc-train --no-default-features
+          cargo check --locked -p ns-core --no-default-features
+          cargo check --locked -p ns-cli --no-default-features
+          cargo check --locked -p ns-train --no-default-features
 
       - name: Run workspace tests (CPU)
-        run: cargo test --locked --workspace --no-default-features --features nc-cli/server
+        run: cargo test --locked --workspace --no-default-features --features ns-cli/server
 
       - name: Verify Python C-ABI bindings
         shell: pwsh
         run: |
-          cargo build --locked -p nc-ffi --lib --no-default-features
+          cargo build --locked -p ns-ffi --lib --no-default-features
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $libName = if ($IsWindows) { 'nc_ffi.dll' } else { 'libnc_ffi.so' }
-          $env:NC_PYTHON_SDK_LIBRARY = (Resolve-Path (Join-Path 'target/debug' $libName)).Path
+          $libName = if ($IsWindows) { 'ns_ffi.dll' } else { 'libnc_ffi.so' }
+          $env:NS_PYTHON_SDK_LIBRARY = (Resolve-Path (Join-Path 'target/debug' $libName)).Path
           python -B -m unittest discover -s examples/python_sdk/tests -p "test_binding.py" -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -68,4 +68,4 @@ jobs:
         run: cargo run --locked -p xtask -- audit
 
       - name: Build portable CPU CLI binary
-        run: cargo build --locked --profile portable -p nc-cli --no-default-features
+        run: cargo build --locked --profile portable -p ns-cli --no-default-features

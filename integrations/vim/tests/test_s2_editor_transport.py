@@ -76,7 +76,7 @@ def fixture(chunks=("a", "b"), *, key=None, redirect=None, finish=True):
 
         def do_GET(self):
             if self.authorize():
-                self.json_reply({"runtime": "neurocore", "model": "fixture", "ready": True})
+                self.json_reply({"runtime": "neural_systems", "model": "fixture", "ready": True})
 
         def do_POST(self):
             size = int(self.headers["Content-Length"])
@@ -116,12 +116,12 @@ def child_env(*, editor_key=None, native_key=None):
     env = os.environ.copy()
     # Do not let any real credentials inherited from the user's session enter
     # these fixtures. Both values below are supplied only by the test.
-    env.pop("NC_EDITOR_API_KEY", None)
-    env.pop("NC_API_KEY", None)
+    env.pop("NS_EDITOR_API_KEY", None)
+    env.pop("NS_API_KEY", None)
     if editor_key is not None:
-        env["NC_EDITOR_API_KEY"] = editor_key
+        env["NS_EDITOR_API_KEY"] = editor_key
     if native_key is not None:
-        env["NC_API_KEY"] = native_key
+        env["NS_API_KEY"] = native_key
     return env
 
 
@@ -149,7 +149,7 @@ class EditorTransportS2Tests(unittest.TestCase):
             self.assertFalse(result.stdout)
         # Exact generic stderr: no echoed server body, prompt or auth value.
         self.assertEqual(result.stderr.decode().strip(),
-                         "NeuroCore: completion unavailable; check local server and limits.")
+                         "Neural Systems: completion unavailable; check local server and limits.")
 
     def test_sse_matches_complete_at_every_split_and_empty_delta(self):
         raw = "a\r\nb\r\r\nc\n\rd\r\n\r\n\u00e9\tend\r"
@@ -223,37 +223,37 @@ class EditorTransportS2Tests(unittest.TestCase):
             self.assertFalse(calls)
 
     def test_authenticated_headless_vim_accept_and_status(self):
-        editor = os.environ.get("NC_TEST_VIM") or shutil.which("vim")
+        editor = os.environ.get("NS_TEST_VIM") or shutil.which("vim")
         if not editor:
             self.skipTest("requested Vim not installed")
         with fixture(("X\r", "", "\nY"), key=EDITOR_KEY) as (port, _, calls):
-            with tempfile.TemporaryDirectory(prefix="nc-s2-vim-") as tmp:
+            with tempfile.TemporaryDirectory(prefix="ns-s2-vim-") as tmp:
                 script = Path(tmp) / "auth.vim"
                 script.write_text(
                     'set encoding=utf-8\nset nomore\n'
-                    'source integrations/vim/plugin/neurocore.vim\n'
-                    f'let g:neurocore_port = {port}\n'
+                    'source integrations/vim/plugin/neural_systems.vim\n'
+                    f'let g:neural_systems_port = {port}\n'
                     'function! WaitForReady() abort\n'
                     '  for i in range(250)\n'
-                    '    if get(b:,"neurocore_ready",0) | return 1 | endif\n'
+                    '    if get(b:,"neural_systems_ready",0) | return 1 | endif\n'
                     '    sleep 20m\n'
                     '  endfor\n'
                     '  return 0\n'
                     'endfunction\n'
                     'call setline(1, ["alpha","beforeAFTER"])\n'
                     'call cursor(2,7)\nlet sourcewin=win_getid()\n'
-                    'NeuroCoreComplete\n'
+                    'NeuralSystemsComplete\n'
                     'call assert_notequal(sourcewin, win_getid())\n'
                     'call assert_equal(["X","Y"],getline(1,"$"))\n'
                     'close\n'
                     'call assert_equal(["alpha","beforeAFTER"],getline(1,"$"))\n'
-                    'NCComplete\n'
+                    'NSComplete\n'
                     'call assert_true(WaitForReady())\n'
                     'call assert_equal(["X","Y"],getline(1,"$"))\n'
-                    'NeuroCoreAccept\n'
+                    'NeuralSystemsAccept\n'
                     'call assert_equal(sourcewin,win_getid())\n'
                     'call assert_equal(["alpha","beforeX","YAFTER"],getline(1,"$"))\n'
-                    'NCStatus\ncall assert_true(WaitForReady())\n'
+                    'NSStatus\ncall assert_true(WaitForReady())\n'
                     'call assert_match("model: fixture",join(getline(1,"$")," "))\n'
                     'close\n'
                     'if !empty(v:errors) | cquit 1 | endif\nqa!\n',

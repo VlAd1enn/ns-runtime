@@ -1,11 +1,11 @@
-# Advanced Weight Quantization (`NC Quant v2`) (`docs/advanced-quantization.md`)
+# Advanced Weight Quantization (`NS Quant v2`) (`docs/advanced-quantization.md`)
 
 **Introduced:** `v0.18.0` (Phase IV, Spec §12)  
-**Primary Crates:** `nc-core` (`DType`), `nc-quant` (`quant_v2.rs`), `nc-cpu` (`simd_x86.rs`), `nc-cuda` (`ptx_kv_v2.rs`), `nc-model` (`convert.rs`), `nc-cli` (`ncr quantize`, `ncr quantize-auto`)
+**Primary Crates:** `ns-core` (`DType`), `ns-quant` (`quant_v2.rs`), `ns-cpu` (`simd_x86.rs`), `ns-cuda` (`ptx_kv_v2.rs`), `ns-model` (`convert.rs`), `ns-cli` (`nsr quantize`, `nsr quantize-auto`)
 
 ---
 
-## 1. Native `NCM1` Weight Formats (`block_size = 32`)
+## 1. Native `NSM1` Weight Formats (`block_size = 32`)
 
 | DType | Block Bytes / 32 Weights | Effective Bits/Weight | Formula | Status |
 |---|---:|---:|---|---|
@@ -20,12 +20,12 @@
 
 *(Plus full native read/compute support for GGUF v2/v3 formats: `Q8_0`, `Q4_0`, `Q4_1`, `Q5_0`, `Q5_1`, `Q2_K`, `Q3_K`, `Q4_K`, `Q5_K`, `Q6_K`, `Q8_K`.)*
 
-## 2. Sensitivity-Aware Budget Quantization (`ncr quantize-auto`)
+## 2. Sensitivity-Aware Budget Quantization (`nsr quantize-auto`)
 
 Not all Transformer tensors tolerate aggressive compression equally (`tok_emb` / `lm_head`, first/last layers, and `wo`/`w_down` residual projections are substantially more sensitive than mid-network `w_gate`/`w_up`).
 
 ```powershell
-ncr quantize-auto rust_ai_100m_v32.bin --memory-budget 72M --output rustai_72m.ncm --eval
+nsr quantize-auto rust_ai_100m_v32.bin --memory-budget 72M --output rustai_72m.nsm --eval
 ```
 
 `plan_mixed_quantization_for_budget` assigns every tensor a sensitivity weight and greedily upgrades the highest-sensitivity tensors from the lowest bit-width up to the highest precision (`Q4_0 → Q5_0 → Q6_0 → Q8_0`) that fits strictly inside `--memory-budget`, while always keeping 1D norms/biases in exact `F32`.

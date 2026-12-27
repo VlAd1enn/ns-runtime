@@ -1,4 +1,4 @@
-"""Bounded stdin/stdout adapter for ncr's loopback-only completion API."""
+"""Bounded stdin/stdout adapter for nsr's loopback-only completion API."""
 import argparse
 import http.client
 import json
@@ -19,12 +19,12 @@ def local_headers(accept, *, post=False):
     headers = {"Accept": accept}
     if post:
         headers["Content-Type"] = "application/json"
-    key = os.environ.get("NC_EDITOR_API_KEY")
+    key = os.environ.get("NS_EDITOR_API_KEY")
     if key is not None:
         # Match the native CLI's visible ASCII bearer contract, but do not
-        # implicitly forward a general NC_API_KEY from the editor environment.
+        # implicitly forward a general NS_API_KEY from the editor environment.
         if not 1 <= len(key) <= 4096 or any(not 33 <= ord(c) <= 126 for c in key):
-            raise ValueError("NC_EDITOR_API_KEY must be 1..4096 visible ASCII characters")
+            raise ValueError("NS_EDITOR_API_KEY must be 1..4096 visible ASCII characters")
         headers["Authorization"] = "Bearer " + key
     return headers
 
@@ -160,8 +160,8 @@ def status(port):
         if len(raw) > MAX_RESPONSE:
             raise ValueError("oversized health response")
         value = json.loads(raw)
-        if not isinstance(value, dict) or value.get("runtime") != "neurocore":
-            raise ValueError("not a NeuroCore health response")
+        if not isinstance(value, dict) or value.get("runtime") != "neural_systems":
+            raise ValueError("not a Neural Systems health response")
         fields = ("status", "version", "model", "model_loaded", "backend", "ready",
                   "active_requests", "queued_inference", "active_model_sessions")
         return valid_text("\n".join(f"{key}: {value[key]}" for key in fields if key in value))[:MAX_TEXT]
@@ -217,5 +217,5 @@ if __name__ == "__main__":
         main()
     except (ValueError, OSError):
         # Do not echo user input, server body, or credentials into editor logs.
-        print("NeuroCore: completion unavailable; check local server and limits.", file=sys.stderr)
+        print("Neural Systems: completion unavailable; check local server and limits.", file=sys.stderr)
         sys.exit(1)

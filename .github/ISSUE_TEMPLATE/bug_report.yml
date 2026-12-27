@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug, numerical discrepancy, crash, or build failure in NC Runtime
+description: Report a bug, numerical discrepancy, crash, or build failure in NS Runtime
 title: "[Bug]: "
 labels: ["bug", "triage"]
 body:
@@ -14,10 +14,10 @@ body:
     id: repro
     attributes:
       label: Steps to Reproduce
-      description: Exact command (`nc`, `ncr`, `nct`, or `cargo test`) and configuration.
+      description: Exact command (`ns`, `nsr`, `nst`, or `cargo test`) and configuration.
       placeholder: |
-        cargo build --release -p nc-cli
-        ./target/release/ncr run model.gguf --backend cpu --prompt "..."
+        cargo build --release -p ns-cli
+        ./target/release/nsr run model.gguf --backend cpu --prompt "..."
     validations:
       required: true
   - type: textarea

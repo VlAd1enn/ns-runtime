@@ -7,18 +7,18 @@ import tempfile
 import unittest
 
 from examples.c_sdk.run_smoke import fixture
-from examples.python_sdk.neurocore import Library, NeuroCoreError
+from examples.python_sdk.neural_systems import Library, NeuralSystemsError
 
 
 class BindingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        library = os.environ.get("NC_PYTHON_SDK_LIBRARY")
+        library = os.environ.get("NS_PYTHON_SDK_LIBRARY")
         if not library:
-            raise RuntimeError("NC_PYTHON_SDK_LIBRARY must explicitly select a fresh CPU native library")
+            raise RuntimeError("NS_PYTHON_SDK_LIBRARY must explicitly select a fresh CPU native library")
         cls.lib = Library(Path(library),
-                          windows_dependency_dir=os.environ.get("NC_PYTHON_SDK_DLL_DEPENDENCIES"))
-        cls.temp = tempfile.TemporaryDirectory(prefix="nc-python-sdk-")
+                          windows_dependency_dir=os.environ.get("NS_PYTHON_SDK_DLL_DEPENDENCIES"))
+        cls.temp = tempfile.TemporaryDirectory(prefix="ns-python-sdk-")
         cls.addClassCleanup(cls.temp.cleanup)
         cls.root = Path(cls.temp.name)
         cls.weights, cls.tokenizer = fixture(cls.root)
@@ -87,7 +87,7 @@ class BindingTests(unittest.TestCase):
         invalid = self.root / "not-a-model.bin"
         with invalid.open("xb") as f:
             f.write(b"not-a-model")
-        with self.assertRaises(NeuroCoreError) as err:
+        with self.assertRaises(NeuralSystemsError) as err:
             self.lib.load_model(invalid, self.tokenizer, threads=1)
         self.assertEqual(err.exception.code, -3)
         self.assertTrue(err.exception.message)

@@ -49,23 +49,23 @@ def verify_adapters(run, version):
                 {"jsonrpc": "2.0", "id": 2, "method": "shutdown"},
                 {"jsonrpc": "2.0", "method": "exit"},
             ]
-            data = run("nc_lsp", stdin=b"".join(map(lsp_frame, messages)))
+            data = run("ns_lsp", stdin=b"".join(map(lsp_frame, messages)))
             reply, shutdown = lsp_responses(data)
             require(shutdown == {"jsonrpc": "2.0", "id": 2, "result": None}, "LSP shutdown failed")
         else:
-            reply = json.loads(run("nc_" + protocol, stdin=json.dumps(init).encode() + b"\n"))
+            reply = json.loads(run("ns_" + protocol, stdin=json.dumps(init).encode() + b"\n"))
         require(reply["jsonrpc"] == "2.0" and reply["id"] == 1 and "error" not in reply,
                 protocol + " failed to initialize")
         result = reply["result"]
         info = result["agentInfo" if protocol == "acp" else "serverInfo"]
-        require(info["name"] == "neurocore-" + protocol and info["version"] == version,
+        require(info["name"] == "neural-systems-" + protocol and info["version"] == version,
                 protocol + " identity mismatch")
         if "protocolVersion" in params:
             require(result["protocolVersion"] == params["protocolVersion"], protocol + " revision mismatch")
 
 
 def serve_health(listener, body):
-    # One synthetic loopback response checks the extracted nc -> nc_ipc pair.
+    # One synthetic loopback response checks the extracted ns -> ns_ipc pair.
     with listener.accept()[0] as peer:
         peer.settimeout(5)
         request = b""
@@ -81,25 +81,25 @@ def serve_health(listener, body):
 def verify_pipe(directory, run, work, env):
     nonce = secrets.token_hex(12)
     payload = {"nonce": nonce}
-    name = "nc-verify-" + nonce
+    name = "ns-verify-" + nonce
     with socket.socket() as listener, ThreadPoolExecutor(max_workers=1) as pool:
         listener.bind(("127.0.0.1", 0))
         listener.settimeout(10)
         listener.listen(1)
         upstream = f"127.0.0.1:{listener.getsockname()[1]}"
-        command = [directory / "nc_ipc.exe", "--pipe", name, "--upstream", upstream,
+        command = [directory / "ns_ipc.exe", "--pipe", name, "--upstream", upstream,
                    "--max-connections", "1"]
         bridge = subprocess.Popen(command, cwd=work, env=env, stdin=subprocess.DEVNULL,
                                   stdout=subprocess.PIPE)
         try:
-            # nc_ipc flushes this line only after creating the pipe. A probe connection
+            # ns_ipc flushes this line only after creating the pipe. A probe connection
             # would consume the single permitted request, and the client's three-second
             # open deadline should not include cold bridge startup.
             ready = pool.submit(bridge.stdout.readline, 512).result(timeout=10)
-            require(ready.rstrip(b"\r\n") == f"NeuroCore local Windows named pipe bridge ready: {name}".encode(),
+            require(ready.rstrip(b"\r\n") == f"Neural Systems local Windows named pipe bridge ready: {name}".encode(),
                     "named pipe bridge did not signal readiness")
             server = pool.submit(serve_health, listener, json.dumps(payload).encode())
-            reply = run("nc", "status", NC_WINDOWS_PIPE=name)
+            reply = run("ns", "status", NS_WINDOWS_PIPE=name)
             server.result(timeout=10)
             require(json.loads(reply) == payload, "wrong named pipe response")
             require(bridge.wait(timeout=5) == 0, "named pipe did not shut down cleanly")
@@ -121,27 +121,27 @@ def verify_runtime(directory, work, env, version):
                 f"{directory.name} {name} {args} failed ({result.returncode}): {result.stderr[:512]!r}")
         return result.stdout
 
-    for binary in ("ncr", "nct"):
+    for binary in ("nsr", "nst"):
         require(run(binary, "--version").decode().split()[:2] == [binary, version],
                 binary + " version mismatch")
-    require(b"nc COMMAND" in run("nc", "--help"), "unexpected nc usage")
-    require(json.loads(run("nc", "config"))["addr"] == "127.0.0.1:8080", "unexpected nc defaults")
-    devices = json.loads(run("ncr", "devices", "--json"))
+    require(b"ns COMMAND" in run("ns", "--help"), "unexpected ns usage")
+    require(json.loads(run("ns", "config"))["addr"] == "127.0.0.1:8080", "unexpected ns defaults")
+    devices = json.loads(run("nsr", "devices", "--json"))
     require(devices["gpu"]["cuda_backend_status"] == ("VERIFIED" if cuda else "CPU_ONLY_BUILD"),
-            "unexpected ncr build or missing GPU")
-    # Running outside the extraction directory also verifies sibling ncr lookup.
+            "unexpected nsr build or missing GPU")
+    # Running outside the extraction directory also verifies sibling nsr lookup.
     flags = ["--json", "--cuda"] if cuda else ["--json"]
-    doctor = json.loads(run("nc", "doctor", *flags))
+    doctor = json.loads(run("ns", "doctor", *flags))
     require(doctor["cpu_ok"] is True and doctor["os"] == "windows" and doctor["arch"] == "x86_64",
             "expected working Windows x64 runtime")
     require(doctor["cuda_compiled"] is cuda and doctor["cuda_ready"] is cuda,
             "wrong backend or CUDA round trip failed")
-    training = run("nct", "doctor")
+    training = run("nst", "doctor")
     expected = b"kernels JIT-compiled OK" if cuda else b"Disabled at compile time"
-    require(expected in training, "wrong nct backend or initialization failure")
+    require(expected in training, "wrong nst backend or initialization failure")
     verify_adapters(run, version)
     verify_pipe(directory, run, work, env)
-    print(f"[{directory.name} ZIP] {version} nc -> ncr doctor, devices, nct, ACP/MCP/LSP "
+    print(f"[{directory.name} ZIP] {version} ns -> nsr doctor, devices, nst, ACP/MCP/LSP "
           f"initialization and named pipe loopback passed. CUDA ready: {doctor['cuda_ready']}", flush=True)
 
 
@@ -156,13 +156,13 @@ def main(root, version):
         # Keep the DLL out of the parent process so the scratch tree can be removed.
         probe = ("import ctypes, sys\n"
                  "dll = ctypes.CDLL(sys.argv[1])\n"
-                 "dll.nc_version.restype = ctypes.c_char_p\n"
-                 "print(dll.nc_version().decode('ascii'))")
+                 "dll.ns_version.restype = ctypes.c_char_p\n"
+                 "print(dll.ns_version().decode('ascii'))")
         actual = subprocess.check_output(
-            [sys.executable, "-I", "-B", "-c", probe, root / "sdk/bin/nc_ffi.dll"],
+            [sys.executable, "-I", "-B", "-c", probe, root / "sdk/bin/ns_ffi.dll"],
             cwd=work, env=env, timeout=15)
         require(actual.decode().strip() == version, "SDK ABI version mismatch")
-        print(f"[SDK ZIP] nc_ffi.dll nc_version() == {version}", flush=True)
+        print(f"[SDK ZIP] ns_ffi.dll ns_version() == {version}", flush=True)
 
 
 if __name__ == "__main__":

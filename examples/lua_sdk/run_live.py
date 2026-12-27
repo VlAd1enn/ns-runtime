@@ -1,5 +1,5 @@
 """Independent original-model local daemon + actual standalone LuaJIT example.
-Run only under the existing exclusive NeuroCore resource guard.
+Run only under the existing exclusive Neural Systems resource guard.
 """
 import argparse
 import hashlib
@@ -37,11 +37,11 @@ def health(port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("ncr", "model", "tokenizer"):
+    for key in ("nsr", "model", "tokenizer"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--lua", type=Path, default=Path("/usr/bin/luajit"))
     args = parser.parse_args()
-    paths = {k: getattr(args, k).resolve(strict=True) for k in ("ncr", "model", "tokenizer", "lua")}
+    paths = {k: getattr(args, k).resolve(strict=True) for k in ("nsr", "model", "tokenizer", "lua")}
     assert paths["model"].stat().st_size == 20_119_340
     assert paths["tokenizer"].stat().st_size == 76_951
     assert (os.cpu_count() or 0) >= 4
@@ -49,14 +49,14 @@ def main():
     manifest = {p.name: sha(p) for p in ROOT.glob("*.lua")}
     print(json.dumps({"input_sha256": before, "lua_source_sha256": manifest}), flush=True)
     env = os.environ.copy()
-    for key in ("NC_ADDR", "NC_API_KEY", "NC_UNIX_SOCKET", "NC_WINDOWS_PIPE", "LUA_INIT",
+    for key in ("NS_ADDR", "NS_API_KEY", "NS_UNIX_SOCKET", "NS_WINDOWS_PIPE", "LUA_INIT",
                 "LUA_INIT_5_1", "LUA_PATH", "LUA_PATH_5_1", "LUA_CPATH", "LUA_CPATH_5_1"):
         env.pop(key, None)
-    with tempfile.TemporaryDirectory(prefix="nc-lua-sdk-native-") as name:
+    with tempfile.TemporaryDirectory(prefix="ns-lua-sdk-native-") as name:
         work = Path(name)
         log = work / "daemon.log"
         with log.open("xb") as file:
-            command = [str(paths["ncr"]), "serve", str(paths["model"]), "--tokenizer", str(paths["tokenizer"]),
+            command = [str(paths["nsr"]), "serve", str(paths["model"]), "--tokenizer", str(paths["tokenizer"]),
                        "--backend", "cpu-simd", "--threads", "4", "--kv-dtype", "f32",
                        "--host", "127.0.0.1", "--port", "0", "--alias", "lua-5m",
                        "--max-model-sessions", "1", "--max-ctx", "512", "--ram-budget", "256MiB"]

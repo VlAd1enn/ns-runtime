@@ -1,6 +1,6 @@
 -- Run from this directory, or set LUA_PATH to its ?.lua.
-local NC=require("neurocore")
-local client=NC.new{port=assert(tonumber(arg[1]),"port required"),timeout_ms=60000}
+local NS=require("neural_systems")
+local client=NS.new{port=assert(tonumber(arg[1]),"port required"),timeout_ms=60000}
 local models=client:models()
 assert(#models>=1,"no local model")
 local id=models[1].id

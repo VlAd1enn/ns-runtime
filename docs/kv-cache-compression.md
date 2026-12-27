@@ -1,7 +1,7 @@
 # Compressed, Paged & Prefix KV-Cache Architecture (`docs/kv-cache-compression.md`)
 
 **Introduced:** `v0.18.0` (Phase IV, Spec §11)  
-**Primary Crates:** `nc-attention` (`kv_cache.rs`, `paged_kv.rs`, `gqa.rs`), `nc-cuda` (`ptx_kv_v2.rs`), `nc-model` (`cuda_exec.rs`), `nc-runtime`, `nc-cli` (`--kv-dtype`, `--kv-recent-window`)
+**Primary Crates:** `ns-attention` (`kv_cache.rs`, `paged_kv.rs`, `gqa.rs`), `ns-cuda` (`ptx_kv_v2.rs`), `ns-model` (`cuda_exec.rs`), `ns-runtime`, `ns-cli` (`--kv-dtype`, `--kv-recent-window`)
 
 ---
 
@@ -21,12 +21,12 @@
 
 ## 3. 8-Warp Flash-Decoding GPU Attention (`ptx_kv_v2.rs`)
 
-Both single-token decode (`nc_gqa_decode_attn_warp_typed`) and batched prefill (`nc_prefill_gqa_attn_typed`) support all 5 KV storage modes (`F32`/`F16`/`BF16`/`Q8_0`/`Q4_0`) natively inside CUDA Graphs:
+Both single-token decode (`ns_gqa_decode_attn_warp_typed`) and batched prefill (`ns_prefill_gqa_attn_typed`) support all 5 KV storage modes (`F32`/`F16`/`BF16`/`Q8_0`/`Q4_0`) natively inside CUDA Graphs:
 - Splits the sequence timeline across **8 warps (256 threads)** per query head using online softmax `(m_w, l_w, o_w)` in registers, then merges across warps via shared memory.
 - Early-exit register loops for `hd <= 64` and `hd <= 128` avoid wasted instructions.
 - On `RustAI-100M Q8` (`RTX 3070M`), upgrading to 8-warp Flash-Decoding with compressed KV boosted decode throughput from `786 → 1,095.6 tok/s` (`P=32`) and `466 → 890.8 tok/s` (`P=128`, **`+91%`**).
 
-## 4. Paged KV-Cache & Prefix Caching (`crates/nc-attention/src/paged_kv.rs`)
+## 4. Paged KV-Cache & Prefix Caching (`crates/ns-attention/src/paged_kv.rs`)
 
 - **`PagedKvCache`:** Allocates fixed-size `page_size = 16` token blocks lazily on demand instead of reserving full `max_seq_len` upfront.
 - **Copy-on-Write Forking (`Arc::make_mut`):** Multiple sessions sharing a system prompt share physical KV pages zero-copy until divergence, guaranteeing strict cross-session isolation.

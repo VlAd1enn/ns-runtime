@@ -3,241 +3,241 @@
 version = 4
 
 [[package]]
-name = "nc-amp"
+name = "ns-amp"
 version = "0.21.0"
 dependencies = [
- "nc-autograd",
- "nc-core",
+ "ns-autograd",
+ "ns-core",
 ]
 
 [[package]]
-name = "nc-attention"
+name = "ns-attention"
 version = "0.21.0"
 dependencies = [
- "nc-core",
- "nc-cpu",
- "nc-memory",
- "nc-quant",
+ "ns-core",
+ "ns-cpu",
+ "ns-memory",
+ "ns-quant",
 ]
 
 [[package]]
-name = "nc-autograd"
+name = "ns-autograd"
 version = "0.21.0"
 dependencies = [
- "nc-core",
+ "ns-core",
 ]
 
 [[package]]
-name = "nc-checkpoint"
+name = "ns-checkpoint"
 version = "0.21.0"
 dependencies = [
- "nc-amp",
- "nc-autograd",
- "nc-core",
- "nc-data",
- "nc-formats",
- "nc-nn",
- "nc-optim",
+ "ns-amp",
+ "ns-autograd",
+ "ns-core",
+ "ns-data",
+ "ns-formats",
+ "ns-nn",
+ "ns-optim",
 ]
 
 [[package]]
-name = "nc-cli"
+name = "ns-cli"
 version = "0.21.0"
 dependencies = [
- "nc-core",
- "nc-cpu",
- "nc-cuda",
- "nc-formats",
- "nc-memory",
- "nc-model",
- "nc-profiler",
- "nc-runtime",
- "nc-server",
- "nc-tokenizer",
+ "ns-core",
+ "ns-cpu",
+ "ns-cuda",
+ "ns-formats",
+ "ns-memory",
+ "ns-model",
+ "ns-profiler",
+ "ns-runtime",
+ "ns-server",
+ "ns-tokenizer",
  "windows-sys",
 ]
 
 [[package]]
-name = "nc-core"
+name = "ns-core"
 version = "0.21.0"
 
 [[package]]
-name = "nc-cpu"
+name = "ns-cpu"
 version = "0.21.0"
 dependencies = [
- "nc-core",
- "nc-quant",
+ "ns-core",
+ "ns-quant",
 ]
 
 [[package]]
-name = "nc-cuda"
+name = "ns-cuda"
 version = "0.21.0"
 dependencies = [
- "nc-autograd",
- "nc-core",
- "nc-optim",
- "nc-quant",
+ "ns-autograd",
+ "ns-core",
+ "ns-optim",
+ "ns-quant",
 ]
 
 [[package]]
-name = "nc-data"
+name = "ns-data"
 version = "0.21.0"
 dependencies = [
- "nc-memory",
+ "ns-memory",
 ]
 
 [[package]]
-name = "nc-ffi"
+name = "ns-ffi"
 version = "0.21.0"
 dependencies = [
- "nc-core",
- "nc-runtime",
+ "ns-core",
+ "ns-runtime",
 ]
 
 [[package]]
-name = "nc-formats"
+name = "ns-formats"
 version = "0.21.0"
 dependencies = [
- "nc-core",
- "nc-memory",
+ "ns-core",
+ "ns-memory",
 ]
 
 [[package]]
-name = "nc-graph"
+name = "ns-graph"
 version = "0.21.0"
 dependencies = [
- "nc-amp",
- "nc-core",
+ "ns-amp",
+ "ns-core",
 ]
 
 [[package]]
-name = "nc-loss"
+name = "ns-loss"
 version = "0.21.0"
 dependencies = [
- "nc-autograd",
+ "ns-autograd",
 ]
 
 [[package]]
-name = "nc-memory"
+name = "ns-memory"
 version = "0.21.0"
 dependencies = [
- "nc-core",
+ "ns-core",
 ]
 
 [[package]]
-name = "nc-model"
+name = "ns-model"
 version = "0.21.0"
 dependencies = [
- "nc-attention",
- "nc-core",
- "nc-cpu",
- "nc-cuda",
- "nc-formats",
- "nc-memory",
- "nc-profiler",
- "nc-quant",
+ "ns-attention",
+ "ns-core",
+ "ns-cpu",
+ "ns-cuda",
+ "ns-formats",
+ "ns-memory",
+ "ns-profiler",
+ "ns-quant",
 ]
 
 [[package]]
-name = "nc-nn"
+name = "ns-nn"
 version = "0.21.0"
 dependencies = [
- "nc-autograd",
- "nc-core",
- "nc-formats",
- "nc-loss",
- "nc-optim",
- "nc-quant",
- "nc-scheduler",
+ "ns-autograd",
+ "ns-core",
+ "ns-formats",
+ "ns-loss",
+ "ns-optim",
+ "ns-quant",
+ "ns-scheduler",
 ]
 
 [[package]]
-name = "nc-optim"
+name = "ns-optim"
 version = "0.21.0"
 dependencies = [
- "nc-autograd",
+ "ns-autograd",
 ]
 
 [[package]]
-name = "nc-profiler"
+name = "ns-profiler"
 version = "0.21.0"
 
 [[package]]
-name = "nc-quant"
+name = "ns-quant"
 version = "0.21.0"
 dependencies = [
- "nc-core",
+ "ns-core",
 ]
 
 [[package]]
-name = "nc-runtime"
+name = "ns-runtime"
 version = "0.21.0"
 dependencies = [
- "nc-attention",
- "nc-core",
- "nc-cpu",
- "nc-cuda",
- "nc-formats",
- "nc-memory",
- "nc-model",
- "nc-profiler",
- "nc-sampling",
- "nc-tokenizer",
+ "ns-attention",
+ "ns-core",
+ "ns-cpu",
+ "ns-cuda",
+ "ns-formats",
+ "ns-memory",
+ "ns-model",
+ "ns-profiler",
+ "ns-sampling",
+ "ns-tokenizer",
 ]
 
 [[package]]
-name = "nc-sampling"
+name = "ns-sampling"
 version = "0.21.0"
 dependencies = [
- "nc-core",
+ "ns-core",
 ]
 
 [[package]]
-name = "nc-scheduler"
+name = "ns-scheduler"
 version = "0.21.0"
 
 [[package]]
-name = "nc-server"
+name = "ns-server"
 version = "0.21.0"
 dependencies = [
- "nc-core",
- "nc-memory",
- "nc-runtime",
+ "ns-core",
+ "ns-memory",
+ "ns-runtime",
 ]
 
 [[package]]
-name = "nc-tensor"
+name = "ns-tensor"
 version = "0.21.0"
 dependencies = [
- "nc-core",
- "nc-memory",
+ "ns-core",
+ "ns-memory",
 ]
 
 [[package]]
-name = "nc-tokenizer"
+name = "ns-tokenizer"
 version = "0.21.0"
 dependencies = [
- "nc-core",
+ "ns-core",
 ]
 
 [[package]]
-name = "nc-train"
+name = "ns-train"
 version = "0.21.0"
 dependencies = [
- "nc-amp",
- "nc-autograd",
- "nc-checkpoint",
- "nc-core",
- "nc-cuda",
- "nc-data",
- "nc-formats",
- "nc-graph",
- "nc-loss",
- "nc-memory",
- "nc-nn",
- "nc-optim",
- "nc-profiler",
- "nc-scheduler",
+ "ns-amp",
+ "ns-autograd",
+ "ns-checkpoint",
+ "ns-core",
+ "ns-cuda",
+ "ns-data",
+ "ns-formats",
+ "ns-graph",
+ "ns-loss",
+ "ns-memory",
+ "ns-nn",
+ "ns-optim",
+ "ns-profiler",
+ "ns-scheduler",
 ]
 
 [[package]]

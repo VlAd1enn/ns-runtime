@@ -1,9 +1,9 @@
 -- Actual SDK methods against independent fixture or an owned native daemon.
-local NC,J=require("neurocore"),require("nc_json")
+local NS,J=require("neural_systems"),require("ns_json")
 local mode=arg[2]
 local mock=mode=="mock"
 local file=assert(io.open(arg[3],"rb")); local ref=J.decode(file:read("*a")); file:close()
-local client=NC.new{port=assert(tonumber(arg[1])),timeout_ms=60000,api_key=mock and "fixture-key" or nil}
+local client=NS.new{port=assert(tonumber(arg[1])),timeout_ms=60000,api_key=mock and "fixture-key" or nil}
 local model=ref.model
 local schema={type="object",properties={ok={type="boolean"},count={type="integer"}},required={"ok","count"},additionalProperties=false}
 local format={type="json_schema",json_schema={name="check",strict=true,schema=schema}}

@@ -1,0 +1,19 @@
+[package]
+name = "ns-attention"
+description = "Causal Self-Attention, MHA/GQA/MQA, RoPE cache, and preallocated KV-cache for Neural Systems Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ns-core = { path = "../ns-core" }
+ns-cpu = { path = "../ns-cpu" }
+ns-memory = { path = "../ns-memory" }
+ns-quant = { path = "../ns-quant" }
+
+[lints]
+workspace = true

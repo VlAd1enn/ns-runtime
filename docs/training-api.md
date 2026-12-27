@@ -1,9 +1,9 @@
 # Rust Training SDK API (`docs/training-api.md`)
 
-Import the ergonomic prelude in any Rust binary or library depending on `nc-train`:
+Import the ergonomic prelude in any Rust binary or library depending on `ns-train`:
 
 ```rust
-use nc_train::prelude::*;
+use ns_train::prelude::*;
 ```
 
 ## Two API Levels
@@ -46,17 +46,17 @@ let cfg = TrainingConfig {
 let mut trainer = Trainer::new(model, cfg, 100)?;
 let report = trainer.train_step(&microbatches, 0.0)?;
 let ckpt = trainer.snapshot_checkpoint()?;
-ckpt.save_atomic("run/step_000100.nck")?;
+ckpt.save_atomic("run/step_000100.nsk")?;
 ```
 
-## Runnable Examples (`crates/nc-train/examples/`)
+## Runnable Examples (`crates/ns-train/examples/`)
 
-All 8 examples compile and execute cleanly via `cargo run --release -p nc-train --example <name>`:
+All 8 examples compile and execute cleanly via `cargo run --release -p ns-train --example <name>`:
 1. `linear_regression` — linear fit with `Linear` + `MseLoss` + `AdamW`
 2. `train_xor` — non-linear XOR convergence with `Sequential`
 3. `train_mlp` — 3-layer `LayerNorm` + `GELU` classifier with `CosineWithWarmup`
 4. `train_transformer` — end-to-end Causal LM overfit on `Trainer`
 5. `train_rustai_5m` — `RustAI-5M` pretraining with optional real CPT `.bin`
 6. `train_rustai_100m` — `RustAI-100M` BF16 + GradCkpt + Chunked CE configuration
-7. `resume_training` — atomic `NCK1` save/load proving `0.00e0` resume drift
-8. `export_model` — zero-Python export to `NCM1` (F32/BF16), `R5M1`, and `SafeTensors`
+7. `resume_training` — atomic `NSK1` save/load proving `0.00e0` resume drift
+8. `export_model` — zero-Python export to `NSM1` (F32/BF16), `R5M1`, and `SafeTensors`

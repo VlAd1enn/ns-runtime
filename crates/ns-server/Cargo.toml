@@ -1,0 +1,18 @@
+[package]
+name = "ns-server"
+description = "Local-first OpenAI-compatible HTTP and SSE streaming inference server for Neural Systems Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ns-core = { path = "../ns-core" }
+ns-memory = { path = "../ns-memory" }
+ns-runtime = { path = "../ns-runtime" }
+
+[lints]
+workspace = true

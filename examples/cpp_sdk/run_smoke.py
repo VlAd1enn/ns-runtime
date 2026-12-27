@@ -27,9 +27,9 @@ def main():
     cxx = Path(args.cxx).resolve(strict=True)
     objdump = cxx.with_name("objdump.exe").resolve(strict=True)
     library = args.library_dir.resolve(strict=True)
-    dll = (library / "nc_ffi.dll").resolve(strict=True)
+    dll = (library / "ns_ffi.dll").resolve(strict=True)
     import_lib = (library / "libnc_ffi.dll.a").resolve(strict=True)
-    with tempfile.TemporaryDirectory(prefix="nc-cpp-sdk-smoke-") as directory:
+    with tempfile.TemporaryDirectory(prefix="ns-cpp-sdk-smoke-") as directory:
         temp = Path(directory)
         weights, tokenizer = fixture(temp)
         executable = temp / "cpp_sdk_smoke.exe"
@@ -38,13 +38,13 @@ def main():
         print("Native library SHA256:", hashlib.sha256(dll.read_bytes()).hexdigest(), flush=True)
         subprocess.run(
             [str(cxx), "-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
-             "-I", str(REPO / "crates/nc-ffi/include"), str(ROOT / "smoke.cpp"),
+             "-I", str(REPO / "crates/ns-ffi/include"), str(ROOT / "smoke.cpp"),
              str(import_lib), "-o", str(executable)], cwd=temp, env=env, check=True, timeout=60)
         imports = subprocess.check_output([str(objdump), "-p", str(executable)], cwd=temp,
                                           env=env, timeout=10).decode("utf-8", "replace")
-        if not re.search(r"DLL Name:\s+nc_ffi\.dll\b", imports, re.IGNORECASE):
-            raise RuntimeError("consumer did not dynamically import nc_ffi.dll")
-        print("Verified dynamic nc_ffi.dll import.", flush=True)
+        if not re.search(r"DLL Name:\s+ns_ffi\.dll\b", imports, re.IGNORECASE):
+            raise RuntimeError("consumer did not dynamically import ns_ffi.dll")
+        print("Verified dynamic ns_ffi.dll import.", flush=True)
         subprocess.run([str(executable), str(weights), str(tokenizer), str(temp / "absent.bin")],
                        cwd=temp, env=env, check=True, timeout=30)
 

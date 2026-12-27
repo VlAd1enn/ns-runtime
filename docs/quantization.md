@@ -1,6 +1,6 @@
 # Quantization Architecture (`docs/quantization.md`)
 
-## Implemented Formats (`nc-quant` + `nc-cpu` + `nc-model`)
+## Implemented Formats (`ns-quant` + `ns-cpu` + `ns-model`)
 
 | Format | Block Size | Bytes / Block | Effective Bits/Param | SIMD Kernel | Policy for Norms |
 |---|---:|---:|---:|---|---|

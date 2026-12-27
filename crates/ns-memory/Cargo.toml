@@ -1,0 +1,16 @@
+[package]
+name = "ns-memory"
+description = "Aligned buffers, zero-copy memory mapping, scratch arenas, pools, and memory accounting for Neural Systems Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ns-core = { path = "../ns-core" }
+
+[lints]
+workspace = true

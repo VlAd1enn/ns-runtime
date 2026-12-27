@@ -1,4 +1,4 @@
-#include "neurocore.hpp"
+#include "neural_systems.hpp"
 
 #include <iostream>
 #include <limits>
@@ -6,7 +6,7 @@
 #include <type_traits>
 #include <utility>
 
-using namespace neurocore;
+using namespace neural_systems;
 
 static_assert(!std::is_copy_constructible_v<Model>);
 static_assert(!std::is_copy_constructible_v<Session>);
@@ -51,8 +51,8 @@ int main(int argc, char** argv) {
         demand(!version().empty(), "version empty");
         expects<std::invalid_argument>([&] { (void)Model::load(argv[1], argv[2], 0); });
         expects<std::invalid_argument>([] { (void)Model::load(std::string("a\0b",3)); });
-        expects_native([&] { (void)Model::load(argv[3]); }, NC_ERR_RUNTIME);
-        expects_native([] { (void)Model::load(std::string(1, char(0xff))); }, NC_ERR_INVALID_UTF8);
+        expects_native([&] { (void)Model::load(argv[3]); }, NS_ERR_RUNTIME);
+        expects_native([] { (void)Model::load(std::string(1, char(0xff))); }, NS_ERR_INVALID_UTF8);
 
         auto initial = Model::load(argv[1], argv[2]);
         auto model = std::move(initial);
@@ -70,7 +70,7 @@ int main(int argc, char** argv) {
         expects<std::invalid_argument>([&] { (void)live.generate("hi", Generation{1025,0}); });
         expects<std::invalid_argument>([&] { (void)live.generate("hi", Generation{4,std::numeric_limits<float>::quiet_NaN()}); });
         expects<std::invalid_argument>([&] { (void)live.generate(std::string("hi\0wrong",8)); });
-        expects_native([&] { (void)live.generate(std::string(1,char(0xff)), Generation{4,0}); }, NC_ERR_INVALID_UTF8);
+        expects_native([&] { (void)live.generate(std::string(1,char(0xff)), Generation{4,0}); }, NS_ERR_INVALID_UTF8);
         const char* selected = nullptr;
         auto text = live.generate("hi", Generation{4,0});
         for (const char* prompt : {"hi", "hello world", "Explain Rust."}) {

@@ -1,9 +1,9 @@
 # Native local Language Server Protocol completion subset
 
-`nc_lsp` is an optional Rust language-server subprocess for editors with an
+`ns_lsp` is an optional Rust language-server subprocess for editors with an
 LSP client. The target is Microsoft's current **LSP 3.18.x** protocol, with
 only text synchronization and plain-text completion advertised. It calls a
-trusted resident NeuroCore daemon; a separate model is not loaded by the editor
+trusted resident Neural Systems daemon; a separate model is not loaded by the editor
 or adapter.
 
 The official [3.18 source specification](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.18/specification.md),
@@ -16,9 +16,9 @@ semantic Rust language server or LSP compliance certification.
 ## Run
 
 ```text
-cargo build --offline --locked -p nc-cli --no-default-features --bin nc_lsp
-ncr serve <existing-model> --host 127.0.0.1 --port 8080
-nc_lsp --port 8080 --max-tokens 64
+cargo build --offline --locked -p ns-cli --no-default-features --bin ns_lsp
+nsr serve <existing-model> --host 127.0.0.1 --port 8080
+ns_lsp --port 8080 --max-tokens 64
 ```
 
 In an LSP client, launch the absolute built adapter path with numeric port and
@@ -28,8 +28,8 @@ directory as appropriate) is:
 
 ```lua
 local id = vim.lsp.start({
-  name = "neurocore-lsp",
-  cmd = {"/absolute/path/to/nc_lsp", "--port", "8080", "--max-tokens", "64"},
+  name = "neural-systems-lsp",
+  cmd = {"/absolute/path/to/ns_lsp", "--port", "8080", "--max-tokens", "64"},
   root_dir = vim.fn.getcwd(),
 })
 ```
@@ -43,7 +43,7 @@ trigger kinds 2/3 and does not proactively generate. It sends a suggestion only
 in reply to a client request. Client selection/acceptance is outside the
 adapter's control; the adapter itself never applies or saves any edit. Disable
 automatic invocation in completion plugins if manual-only behavior is desired.
-Use a trusted loopback daemon. For a daemon started with `--api-key`, set `NC_API_KEY` in the adapter process to the same value. The adapter sends one Bearer header on each HTTP request. An unset variable omits the header. Empty values, whitespace, non-ASCII characters and values over 4096 bytes fail before connecting. Keep keys out of protocol messages and logs.
+Use a trusted loopback daemon. For a daemon started with `--api-key`, set `NS_API_KEY` in the adapter process to the same value. The adapter sends one Bearer header on each HTTP request. An unset variable omits the header. Empty values, whitespace, non-ASCII characters and values over 4096 bytes fail before connecting. Keep keys out of protocol messages and logs.
 
 | Wire operation | Actual implemented behavior |
 |---|---|
@@ -94,9 +94,9 @@ model-output quality are independent concerns.
 Use the common resource guard and the actual binary from its target directory:
 
 ```text
-python -B scripts/test_phase_v2_lsp_stdio.py <path-to-nc_lsp>
-python -B scripts/test_phase_v2_lsp_stdio.py <path-to-nc_lsp> --live-port <owned-loopback-daemon-port>
-python -B scripts/test_phase_v2_lsp_stdio.py <path-to-nc_lsp> --nvim /usr/bin/nvim --live-port <owned-loopback-daemon-port>
+python -B scripts/test_phase_v2_lsp_stdio.py <path-to-ns_lsp>
+python -B scripts/test_phase_v2_lsp_stdio.py <path-to-ns_lsp> --live-port <owned-loopback-daemon-port>
+python -B scripts/test_phase_v2_lsp_stdio.py <path-to-ns_lsp> --nvim /usr/bin/nvim --live-port <owned-loopback-daemon-port>
 ```
 
 The Python standard-library fixture speaks actual byte-framed LSP to the

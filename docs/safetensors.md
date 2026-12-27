@@ -1,6 +1,6 @@
 # SafeTensors & HuggingFace Directory Loader (`docs/safetensors.md`)
 
-`crates/nc-formats/src/safetensors.rs` provides full zero-Python, zero-`trust_remote_code` loading of HuggingFace model directories and standalone `.safetensors` files.
+`crates/ns-formats/src/safetensors.rs` provides full zero-Python, zero-`trust_remote_code` loading of HuggingFace model directories and standalone `.safetensors` files.
 
 ## Supported Files
 - Single-file `model.safetensors`
@@ -16,11 +16,11 @@
 
 ## CLI Workflow
 ```powershell
-ncr inspect ./models_cache/qwen2.5-0.5b-instruct
-ncr verify  ./models_cache/qwen2.5-0.5b-instruct
-ncr run     ./models_cache/qwen2.5-0.5b-instruct --prompt "Explain Rust borrowing"
-ncr convert ./models_cache/qwen2.5-0.5b-instruct --output qwen25_f32.ncm
-ncr quantize ./models_cache/qwen2.5-0.5b-instruct --type q8 --output qwen25_q8.ncm
+nsr inspect ./models_cache/qwen2.5-0.5b-instruct
+nsr verify  ./models_cache/qwen2.5-0.5b-instruct
+nsr run     ./models_cache/qwen2.5-0.5b-instruct --prompt "Explain Rust borrowing"
+nsr convert ./models_cache/qwen2.5-0.5b-instruct --output qwen25_f32.nsm
+nsr quantize ./models_cache/qwen2.5-0.5b-instruct --type q8 --output qwen25_q8.nsm
 ```
 
 ## Verified Numerical Parity

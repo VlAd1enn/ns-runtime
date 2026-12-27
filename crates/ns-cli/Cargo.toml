@@ -1,0 +1,42 @@
+[package]
+name = "ns-cli"
+default-run = "nsr"
+description = "Native Rust CLI utility (nsr) for Neural Systems Runtime inference, benchmarking, profiling, inspection, and quantization"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "nsr"
+path = "src/main.rs"
+
+[[bin]]
+name = "ns"
+path = "src/bin/ns.rs"
+
+[features]
+default = ["server"]
+server = ["dep:ns-server"]
+cuda = ["ns-runtime/cuda", "ns-model/cuda", "dep:ns-cuda"]
+
+[dependencies]
+ns-core = { path = "../ns-core" }
+ns-memory = { path = "../ns-memory" }
+ns-cpu = { path = "../ns-cpu" }
+ns-cuda = { path = "../ns-cuda", optional = true }
+ns-formats = { path = "../ns-formats" }
+ns-tokenizer = { path = "../ns-tokenizer" }
+ns-model = { path = "../ns-model" }
+ns-profiler = { path = "../ns-profiler" }
+ns-runtime = { path = "../ns-runtime" }
+ns-server = { path = "../ns-server", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Memory", "Win32_System_Console"] }
+
+[lints]
+workspace = true

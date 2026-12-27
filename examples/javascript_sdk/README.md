@@ -1,13 +1,13 @@
 # JavaScript / TypeScript local API client
 
-Dependency-free Node 18+ ES module bound to the existing native daemon, not a local JavaScript inference engine. The client calls only fixed inspected `nc-server` v1 routes: `GET /v1/models`, `POST /v1/chat/completions` (JSON or SSE), and the native resident `/v1/tokenize` and `/v1/detokenize`. It enforces literal HTTP 127.0.0.1 origins, refuses redirects, supports an optional supplied bearer key, bounds request/response sizes, threads through caller AbortSignal and has a configurable timeout. Type declarations for the exercised subset are provided; no npm package installation or compilation is required for JavaScript itself.
+Dependency-free Node 18+ ES module bound to the existing native daemon, not a local JavaScript inference engine. The client calls only fixed inspected `ns-server` v1 routes: `GET /v1/models`, `POST /v1/chat/completions` (JSON or SSE), and the native resident `/v1/tokenize` and `/v1/detokenize`. It enforces literal HTTP 127.0.0.1 origins, refuses redirects, supports an optional supplied bearer key, bounds request/response sizes, threads through caller AbortSignal and has a configurable timeout. Type declarations for the exercised subset are provided; no npm package installation or compilation is required for JavaScript itself.
 
 With your local native server already running:
 
 ```javascript
-import { NeuroCoreClient } from "./neurocore.mjs";
+import { NeuralSystemsClient } from "./neural_systems.mjs";
 
-const client = new NeuroCoreClient({baseUrl: "http://127.0.0.1:8080"});
+const client = new NeuralSystemsClient({baseUrl: "http://127.0.0.1:8080"});
 const models = await client.models();
 const request = {
   model: models[0].id,
@@ -49,11 +49,11 @@ The SDK uses the already resident tokenizer; no inference lease/model copy is ne
 
 ## Native Integration Smoke Test
 
-Build `ncr` with the `server` feature, then run the smoke test against the fresh binary:
+Build `nsr` with the `server` feature, then run the smoke test against the fresh binary:
 
 ```powershell
-cargo build --locked -p nc-cli --bin ncr --features server
-python -B examples/javascript_sdk/run_smoke.py --ncr target/debug/ncr.exe
+cargo build --locked -p ns-cli --bin nsr --features server
+python -B examples/javascript_sdk/run_smoke.py --nsr target/debug/nsr.exe
 ```
 
 The smoke test checks the actual native model, completion stats and final SSE token usage. For accounting, pass `{ includeUsage: true }` to `streamChat`: delta/finish frames then carry `usage: null`, and the last JSON frame carries `choices: []` plus prompt, completion and total token counts. The iterator rejects a missing, duplicated, misplaced or malformed usage trailer rather than inventing counts. A cancelled stream may end before final usage is available. Model listing and chat/SSE responses are shape-checked before reaching callers. This is a deliberately bounded **native** contract, not arbitrary compatibility with third-party OpenAI-like services.

@@ -1,0 +1,13 @@
+[package]
+name = "ns-profiler"
+description = "Built-in low-overhead execution profiler with human, JSON, CSV, and Chrome Trace export for Neural Systems Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

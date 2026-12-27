@@ -67,7 +67,7 @@ def main():
             if self.path == "/v1/models":
                 self.reply({"object": "list", "data": [{"id": "fixture", "object": "model"}]})
             elif self.path == "/health":
-                self.reply({"runtime": "neurocore", "backend": "fixture", "model_loaded": True,
+                self.reply({"runtime": "neural_systems", "backend": "fixture", "model_loaded": True,
                             "active_model_sessions": len(state["sessions"]), "model_loads_total": 1})
             elif self.path == "/v1/sessions":
                 self.reply({"object": "list", "data": [{"id": s, "object": "session"} for s in state["sessions"]]})
@@ -77,7 +77,7 @@ def main():
             else:
                 sid, action = self.path.removeprefix("/v1/sessions/").split("/")
                 assert action == "snapshot"
-                self.reply({"format": "nc-session-history-v1", "turns": state["sessions"][sid]})
+                self.reply({"format": "ns-session-history-v1", "turns": state["sessions"][sid]})
 
         def post(self):
             n = int(self.headers["Content-Length"])
@@ -88,7 +88,7 @@ def main():
                 self.create([])
                 return
             if self.path == "/v1/sessions/restore":
-                assert body["format"] == "nc-session-history-v1"
+                assert body["format"] == "ns-session-history-v1"
                 self.create(body["turns"])
                 return
             if self.path.startswith("/v1/sessions/"):

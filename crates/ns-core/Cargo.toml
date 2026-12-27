@@ -1,0 +1,17 @@
+[package]
+name = "ns-core"
+description = "Core abstractions, types, configuration, and typed errors for Neural Systems Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["std"]
+std = []
+
+[lints]
+workspace = true

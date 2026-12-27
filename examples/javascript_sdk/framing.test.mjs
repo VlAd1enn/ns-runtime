@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { test } from "node:test";
-import { NeuroCoreClient, NeuroCoreHttpError } from "./neurocore.mjs";
+import { NeuralSystemsClient, NeuralSystemsHttpError } from "./neural_systems.mjs";
 
 const request = { model: "fixture", messages: [{ role: "user", content: "x" }] };
 const chunk = {
@@ -21,7 +21,7 @@ async function withFixture(write, run) {
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  const client = new NeuroCoreClient({
+  const client = new NeuralSystemsClient({
     baseUrl: `http://127.0.0.1:${server.address().port}`, timeoutMs: 2000,
   });
   try { await run(client); }
@@ -59,6 +59,6 @@ test("rejects EOF without DONE, native error event and malformed JSON", async ()
     "data: {bad json}\n\n",
   ]) {
     await withFixture(res => res.end(stream),
-      async client => assert.rejects(() => collect(client), NeuroCoreHttpError));
+      async client => assert.rejects(() => collect(client), NeuralSystemsHttpError));
   }
 });

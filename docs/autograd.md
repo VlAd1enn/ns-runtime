@@ -1,6 +1,6 @@
 # Reverse-Mode Autograd Engine (`docs/autograd.md`)
 
-`crates/nc-autograd` implements a pure-Rust, zero-dependency reverse-mode automatic differentiation engine.
+`crates/ns-autograd` implements a pure-Rust, zero-dependency reverse-mode automatic differentiation engine.
 
 ## Core Abstractions
 

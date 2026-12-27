@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { NeuroCoreClient, NeuroCoreHttpError } from "./neurocore.mjs";
+import { NeuralSystemsClient, NeuralSystemsHttpError } from "./neural_systems.mjs";
 
 const baseUrl = process.argv[2];
 if (!baseUrl) throw new Error("usage: node smoke.mjs http://127.0.0.1:<port>");
-const client = new NeuroCoreClient({ baseUrl, timeoutMs: 20000 });
+const client = new NeuralSystemsClient({ baseUrl, timeoutMs: 20000 });
 
-assert.throws(() => new NeuroCoreClient({ baseUrl: "https://example.invalid" }), TypeError);
-assert.throws(() => new NeuroCoreClient({ baseUrl: "http://127.0.0.1/redirect" }), TypeError);
-assert.throws(() => new NeuroCoreClient({ baseUrl: "http://user@127.0.0.1" }), TypeError);
+assert.throws(() => new NeuralSystemsClient({ baseUrl: "https://example.invalid" }), TypeError);
+assert.throws(() => new NeuralSystemsClient({ baseUrl: "http://127.0.0.1/redirect" }), TypeError);
+assert.throws(() => new NeuralSystemsClient({ baseUrl: "http://user@127.0.0.1" }), TypeError);
 const models = await client.models();
 assert.equal(models.length, 1);
 assert.equal(models[0].id, "tiny-sdk");
@@ -17,7 +17,7 @@ const request = {
   max_tokens: 4, temperature: 0,
 };
 await assert.rejects(() => client.chat({ ...request, model: "not-loaded" }),
-  error => error instanceof NeuroCoreHttpError && error.status === 404 && error.code === "model_not_found");
+  error => error instanceof NeuralSystemsHttpError && error.status === 404 && error.code === "model_not_found");
 await assert.rejects(() => client.chat({ ...request, max_tokens: 2000 }), RangeError);
 
 let reference;

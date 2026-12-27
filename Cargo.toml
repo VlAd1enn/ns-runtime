@@ -1,32 +1,32 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/nc-core",
-    "crates/nc-memory",
-    "crates/nc-tensor",
-    "crates/nc-autograd",
-    "crates/nc-amp",
-    "crates/nc-scheduler",
-    "crates/nc-loss",
-    "crates/nc-optim",
-    "crates/nc-nn",
-    "crates/nc-data",
-    "crates/nc-checkpoint",
-    "crates/nc-graph",
-    "crates/nc-train",
-    "crates/nc-profiler",
-    "crates/nc-quant",
-    "crates/nc-cpu",
-    "crates/nc-cuda",
-    "crates/nc-attention",
-    "crates/nc-tokenizer",
-    "crates/nc-sampling",
-    "crates/nc-formats",
-    "crates/nc-model",
-    "crates/nc-runtime",
-    "crates/nc-server",
-    "crates/nc-ffi",
-    "crates/nc-cli",
+    "crates/ns-core",
+    "crates/ns-memory",
+    "crates/ns-tensor",
+    "crates/ns-autograd",
+    "crates/ns-amp",
+    "crates/ns-scheduler",
+    "crates/ns-loss",
+    "crates/ns-optim",
+    "crates/ns-nn",
+    "crates/ns-data",
+    "crates/ns-checkpoint",
+    "crates/ns-graph",
+    "crates/ns-train",
+    "crates/ns-profiler",
+    "crates/ns-quant",
+    "crates/ns-cpu",
+    "crates/ns-cuda",
+    "crates/ns-attention",
+    "crates/ns-tokenizer",
+    "crates/ns-sampling",
+    "crates/ns-formats",
+    "crates/ns-model",
+    "crates/ns-runtime",
+    "crates/ns-server",
+    "crates/ns-ffi",
+    "crates/ns-cli",
     "xtask",
 ]
 
@@ -34,9 +34,9 @@ members = [
 version = "0.21.0"
 edition = "2024"
 rust-version = "1.89"
-authors = ["NeuroCore Technology"]
+authors = ["Neural Systems"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/VlAd1enn/nc-runtime"
+repository = "https://github.com/VlAd1enn/ns-runtime"
 publish = false
 
 [workspace.lints.rust]

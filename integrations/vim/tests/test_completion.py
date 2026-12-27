@@ -60,15 +60,15 @@ class CompletionTests(unittest.TestCase):
                 self.assertEqual(len(seen), 1)
 
     def test_vim_preview_accept_and_staleness(self):
-        vim = os.environ.get('NC_TEST_VIM') or shutil.which('vim')
+        vim = os.environ.get('NS_TEST_VIM') or shutil.which('vim')
         if not vim:
-            self.skipTest('set NC_TEST_VIM to the Vim binary')
+            self.skipTest('set NS_TEST_VIM to the Vim binary')
         self.check_editor(vim, False)
 
     def test_neovim_preview_accept_and_staleness(self):
-        nvim = os.environ.get('NC_TEST_NVIM') or shutil.which('nvim')
+        nvim = os.environ.get('NS_TEST_NVIM') or shutil.which('nvim')
         if not nvim:
-            self.skipTest('set NC_TEST_NVIM to the Neovim binary')
+            self.skipTest('set NS_TEST_NVIM to the Neovim binary')
         self.check_editor(nvim, True)
 
     def check_editor(self, vim, neovim):
@@ -76,20 +76,20 @@ class CompletionTests(unittest.TestCase):
             script = Path(tmp) / 'smoke.vim'
             script.write_text(
                 'set encoding=utf-8\nset nomore\n'
-                'execute "source " . fnameescape("integrations/vim/plugin/neurocore.vim")\n'
+                'execute "source " . fnameescape("integrations/vim/plugin/neural_systems.vim")\n'
                 'if !has("nvim") && has("job") && has("channel") && exists("*reltimefloat")\n'
-                '  let &shell = "/nonexistent/neurocore-test-shell"\n'
+                '  let &shell = "/nonexistent/neural-systems-test-shell"\n'
                 'endif\n'
-                f'let g:neurocore_port = {port}\n'
+                f'let g:neural_systems_port = {port}\n'
                 'call setline(1, ["alpha", "beforeAFTER"])\n'
                 'call cursor(2, 7)\nlet sourcewin = win_getid()\n'
-                'NeuroCoreComplete\ncall assert_notequal(sourcewin, win_getid())\n'
+                'NeuralSystemsComplete\ncall assert_notequal(sourcewin, win_getid())\n'
                 'call assert_equal(["X","Y"],getline(1,"$"))\n'
-                'NeuroCoreAccept\ncall assert_equal(sourcewin, win_getid())\n'
+                'NeuralSystemsAccept\ncall assert_equal(sourcewin, win_getid())\n'
                 'call assert_equal(["alpha","beforeX","YAFTER"],getline(1,"$"))\n'
-                'call cursor(2, 5)\nNeuroCoreComplete\nlet prevwin=win_getid()\n'
+                'call cursor(2, 5)\nNeuralSystemsComplete\nlet prevwin=win_getid()\n'
                 'call win_gotoid(sourcewin)\ncall setline(1,"changed")\n'
-                'call win_gotoid(prevwin)\nNeuroCoreAccept\n'
+                'call win_gotoid(prevwin)\nNeuralSystemsAccept\n'
                 'call assert_equal(prevwin,win_getid())\nclose\n'
                 'call assert_equal(["changed","beforeX","YAFTER"],getline(1,"$"))\n'
                 'if !empty(v:errors) | cquit 1 | endif\nqa!\n', encoding='utf-8')

@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Pure Rust workspace build, verification, language audit, and unsafe audit automation for NeuroCore Runtime"
+description = "Pure Rust workspace build, verification, language audit, and unsafe audit automation for Neural Systems Runtime"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

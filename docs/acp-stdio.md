@@ -1,7 +1,7 @@
 # ACP v1 local, text-only conversation adapter
 
-`nc_acp` is an opt-in Rust stdio bridge to an already-running, trusted
-NeuroCore daemon. It provides a narrowly scoped, model-backed ACP v1
+`ns_acp` is an opt-in Rust stdio bridge to an already-running, trusted
+Neural Systems daemon. It provides a narrowly scoped, model-backed ACP v1
 conversation path for an editor or other host. It does **not** act as an
 autonomous filesystem/terminal coding agent.
 
@@ -17,16 +17,16 @@ This targets stable major version 1 (not v2 preview). Only newline-delimited
 UTF-8 JSON-RPC is written to stdout; diagnostics go to stderr.
 
 ```text
-cargo build --offline --locked -p nc-cli --no-default-features --bin nc_acp
-ncr serve <existing-model> --host 127.0.0.1 --port 8080
-nc_acp --port 8080 --max-tokens 64
+cargo build --offline --locked -p ns-cli --no-default-features --bin ns_acp
+nsr serve <existing-model> --host 127.0.0.1 --port 8080
+ns_acp --port 8080 --max-tokens 64
 ```
 
 In an ACP host, configure the built executable path as the agent subprocess
 with the numeric port and token cap as arguments. The daemon must already be
 resident and allow its own named-session routes. The adapter does not open a
 checkpoint or spawn a second model; it does not install or configure the editor.
-Use a trusted loopback daemon. For a daemon started with `--api-key`, set `NC_API_KEY` in the adapter process to the same value. The adapter sends one Bearer header on each HTTP request. An unset variable omits the header. Empty values, whitespace, non-ASCII characters and values over 4096 bytes fail before connecting. Keep keys out of protocol messages and logs. The daemon’s
+Use a trusted loopback daemon. For a daemon started with `--api-key`, set `NS_API_KEY` in the adapter process to the same value. The adapter sends one Bearer header on each HTTP request. An unset variable omits the header. Empty values, whitespace, non-ASCII characters and values over 4096 bytes fail before connecting. Keep keys out of protocol messages and logs. The daemon’s
 short session handles are not credentials, and all its admitted clients operate
 within that principal. Never restart/reuse the daemon port while this adapter
 retains sessions; close the adapter first. Daemon IDs are process-scoped and the
@@ -89,8 +89,8 @@ This is a **partial ACP v1 interoperability subset**, not protocol compliance.
 Use the project's shared resource guard and the actual built binary:
 
 ```text
-python -B scripts/test_phase_v2_acp_stdio.py <path-to-nc_acp>
-python -B scripts/test_phase_v2_acp_stdio.py <path-to-nc_acp> --live-port <owned-loopback-daemon-port>
+python -B scripts/test_phase_v2_acp_stdio.py <path-to-ns_acp>
+python -B scripts/test_phase_v2_acp_stdio.py <path-to-ns_acp> --live-port <owned-loopback-daemon-port>
 ```
 
 The standard-library Python harness speaks ACP stdio to the actual adapter;
@@ -105,6 +105,6 @@ real model cancellation latency. Only root's guarded evidence logs establish
 which checks actually passed.
 
 ### Actual guarded fifth-wave scope
-`004307_20944_5f3612c0` no-default nc_acp build passed. Independent actual stdio fixture plus original5M daemon `004325_21340_08e880a7` exit0: initialization, independent sessions, streamed chunks, active and pre-admission cancel via fixture concurrent HTTP routes, close-active, truncated-stream retirement/EOF cleanup; real native original5M 2 sequential two-token turns, one model load and zero remaining leases. Model/tokenizer/binary hashes checked. Fixture cancellation not actual device-level live latency, not full ACP or coding/tool capabilities.
+`004307_20944_5f3612c0` no-default ns_acp build passed. Independent actual stdio fixture plus original5M daemon `004325_21340_08e880a7` exit0: initialization, independent sessions, streamed chunks, active and pre-admission cancel via fixture concurrent HTTP routes, close-active, truncated-stream retirement/EOF cleanup; real native original5M 2 sequential two-token turns, one model load and zero remaining leases. Model/tokenizer/binary hashes checked. Fixture cancellation not actual device-level live latency, not full ACP or coding/tool capabilities.
 
 Linux native real original5M and fixture repeat guard005404_17320_679fd450 PASS, one load zero remaining leases, original hashes preserved. No Linux CUDA device proof or general ACP conformance.

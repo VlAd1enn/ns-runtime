@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { test } from "node:test";
-import { NeuroCoreClient, NeuroCoreHttpError } from "./neurocore.mjs";
+import { NeuralSystemsClient, NeuralSystemsHttpError } from "./neural_systems.mjs";
 
 const request = { model: "fixture", messages: [{ role: "user", content: "x" }] };
 const header = { object: "chat.completion.chunk", id: "fixture", model: "fixture", created: 1 };
@@ -11,9 +11,9 @@ const choice = { index: 0, delta: { content: "x" }, finish_reason: null };
 const usage = { prompt_tokens: 2, completion_tokens: 1, total_tokens: 3 };
 const delta = { ...header, choices: [choice], usage: null };
 const tail = { ...header, choices: [], usage };
-const model = { object: "model", id: "fixture", owned_by: "neurocore", architecture: "fixture",
+const model = { object: "model", id: "fixture", owned_by: "neural_systems", architecture: "fixture",
   format: "r5m", dtype: "F32", backend: "scalar", params: 16, context_length: 128, gpu_layers: 0 };
-const completion = { ...header, object: "chat.completion", usage, nc_stats: {
+const completion = { ...header, object: "chat.completion", usage, ns_stats: {
   ttft_ms: 0.1, prefill_tok_per_sec: 1, decode_tok_per_sec: 1, peak_vram_bytes: 0,
 }, choices: [{ index: 0, message: { role: "assistant", content: "x" }, finish_reason: "stop" }] };
 const sse = frames => frames.map(f => "data: " + JSON.stringify(f) + "\n\n").join("") + "data: [DONE]\n\n";
@@ -30,7 +30,7 @@ async function fixture(handler, run) {
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  try { await run(new NeuroCoreClient({ baseUrl: `http://127.0.0.1:${server.address().port}`, timeoutMs: 2000 })); }
+  try { await run(new NeuralSystemsClient({ baseUrl: `http://127.0.0.1:${server.address().port}`, timeoutMs: 2000 })); }
   finally {
     const closed = once(server, "close");
     server.close();
@@ -71,7 +71,7 @@ test("refuses malformed choice, absent/duplicate usage and inconsistent totals",
   let i = 0;
   await fixture(() => ["text/event-stream", sse(samples[i++])], async client => {
     for (const _ of samples) await assert.rejects(() => collect(client, { includeUsage: true }),
-      error => error instanceof NeuroCoreHttpError && error.status === 200 && /usage|chunk/.test(error.message));
+      error => error instanceof NeuralSystemsHttpError && error.status === 200 && /usage|chunk/.test(error.message));
   });
   assert.equal(i, samples.length);
 });
@@ -80,17 +80,17 @@ test("checked JSON fields match the declared native model and completion", async
   let valid = true;
   await fixture(path => ["application/json", JSON.stringify(path === "/v1/models"
     ? { object: "list", data: [valid ? model : { ...model, params: "16" }] }
-    : valid ? completion : { ...completion, nc_stats: {} })], async client => {
+    : valid ? completion : { ...completion, ns_stats: {} })], async client => {
     assert.deepEqual(await client.models(), [model]);
     assert.deepEqual(await client.chat(request), completion);
     valid = false;
-    await assert.rejects(() => client.models(), NeuroCoreHttpError);
-    await assert.rejects(() => client.chat(request), NeuroCoreHttpError);
+    await assert.rejects(() => client.models(), NeuralSystemsHttpError);
+    await assert.rejects(() => client.chat(request), NeuralSystemsHttpError);
   });
 });
 
 test("does not accept hosts normalized to loopback or URLs with embedded whitespace", () => {
   for (const host of ["127.1", "2130706433", "0x7f000001", "127.0.0.1/other/..", "127.0.0.1\n"]) {
-    assert.throws(() => new NeuroCoreClient({ baseUrl: "http://" + host }), TypeError);
+    assert.throws(() => new NeuralSystemsClient({ baseUrl: "http://" + host }), TypeError);
   }
 });
