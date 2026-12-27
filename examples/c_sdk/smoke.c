@@ -1,0 +1,129 @@
+/* External, dynamically-linked ABI smoke. No Rust internals or test-only exports. */
+#include "neurocore.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int expected(const char *label, int32_t got, int32_t want) {
+    if (got != want || (want != NC_OK && nc_last_error()[0] == '\0')) {
+        fprintf(stderr, "%s: got %d, expected %d; %s\n", label,
+                (int)got, (int)want, nc_last_error());
+        return 0;
+    }
+    return 1;
+}
+
+#define CHECK(expr) do { if (!(expr)) { \
+    fprintf(stderr, "check failed at line %d: %s\n", __LINE__, #expr); \
+    goto cleanup; \
+} } while (0)
+
+int main(int argc, char **argv) {
+    NcModel *model = NULL;
+    NcSession *session = NULL;
+    NcText *text = NULL;
+    unsigned char *copy = NULL;
+    size_t len = 0, written = 0;
+    const uint8_t *bytes = NULL;
+    const char *selected = NULL;
+    int success = 0;
+    const char *prompts[] = {"hi", "hello world", "Explain Rust."};
+    char legacy[256] = {0};
+    char tiny[1] = {'x'};
+    char invalid_utf8[] = {(char)0xff, 0};
+
+    if (argc != 4) {
+        fprintf(stderr, "usage: %s <weights> <tokenizer> <missing-path>\n", argv[0]);
+        return 2;
+    }
+    CHECK(nc_version() != NULL && nc_version()[0] != '\0');
+    NcModel *bad_model = (NcModel *)(void *)&model;
+    CHECK(expected("null model", nc_model_load(NULL, NULL, 1, &bad_model), NC_ERR_NULL_PTR));
+    CHECK(bad_model == NULL);
+    bad_model = (NcModel *)(void *)&model;
+    CHECK(expected("invalid path UTF-8", nc_model_load(invalid_utf8, NULL, 1, &bad_model),
+                   NC_ERR_INVALID_UTF8));
+    CHECK(bad_model == NULL);
+    bad_model = (NcModel *)(void *)&model;
+    CHECK(expected("missing model", nc_model_load(argv[3], NULL, 1, &bad_model),
+                   NC_ERR_RUNTIME));
+    CHECK(bad_model == NULL);
+
+    NcSession *bad_session = (NcSession *)(void *)&session;
+    CHECK(expected("null model session", nc_session_create(NULL, &bad_session), NC_ERR_NULL_PTR));
+    CHECK(bad_session == NULL);
+    CHECK(expected("null session reset", nc_session_reset(NULL), NC_ERR_NULL_PTR));
+    len = 777;
+    CHECK(nc_text_data(NULL, &len) == NULL && len == 0);
+    nc_text_free(NULL);
+    nc_session_free(NULL);
+    nc_model_free(NULL);
+
+    CHECK(expected("load tiny model", nc_model_load(argv[1], argv[2], 1, &model), NC_OK));
+    CHECK(model != NULL);
+    CHECK(expected("create", nc_session_create(model, &session), NC_OK));
+    CHECK(session != NULL);
+    NcText *bad_text = (NcText *)(void *)&text;
+    CHECK(expected("null prompt", nc_session_generate_text(session, NULL, 4, 0.0f, &bad_text),
+                   NC_ERR_NULL_PTR));
+    CHECK(bad_text == NULL);
+    bad_text = (NcText *)(void *)&text;
+    CHECK(expected("invalid prompt UTF-8",
+                   nc_session_generate_text(session, invalid_utf8, 4, 0.0f, &bad_text),
+                   NC_ERR_INVALID_UTF8));
+    CHECK(bad_text == NULL);
+    bad_text = (NcText *)(void *)&text;
+    CHECK(expected("nonfinite temperature",
+                   nc_session_generate_text(session, "hi", 4, NAN, &bad_text),
+                   NC_ERR_RUNTIME));
+    CHECK(bad_text == NULL);
+
+    /* Demand non-empty actual generation, not merely a non-null success handle. */
+    for (size_t i = 0; i < sizeof(prompts)/sizeof(prompts[0]); ++i) {
+        CHECK(expected("reset", nc_session_reset(session), NC_OK));
+        CHECK(expected("owned generation",
+                       nc_session_generate_text(session, prompts[i], 4, 0.0f, &text), NC_OK));
+        CHECK(text != NULL);
+        bytes = nc_text_data(text, &len);
+        CHECK(bytes != NULL && nc_text_data(text, NULL) == bytes);
+        if (len != 0) { selected = prompts[i]; break; }
+        nc_text_free(text);
+        text = NULL;
+    }
+    CHECK(selected != NULL && len < sizeof(legacy));
+    copy = malloc(len);
+    CHECK(copy != NULL);
+    memcpy(copy, bytes, len);
+
+    CHECK(expected("reset for old ABI", nc_session_reset(session), NC_OK));
+    CHECK(expected("legacy generation",
+                   nc_session_generate(session, selected, 4, 0.0f, legacy, sizeof(legacy),
+                                       &written), NC_OK));
+    CHECK(written == len && legacy[written] == '\0' && memcmp(legacy, copy, len) == 0);
+
+    CHECK(expected("reset for short buffer", nc_session_reset(session), NC_OK));
+    written = 99;
+    CHECK(expected("legacy short buffer",
+                   nc_session_generate(session, selected, 4, 0.0f, tiny, sizeof(tiny), &written),
+                   NC_ERR_BUFFER_TOO_SMALL));
+    CHECK(written == 0 && tiny[0] == '\0');
+
+    nc_session_free(session);
+    session = NULL;
+    nc_model_free(model);
+    model = NULL;
+    size_t after_free = 0;
+    CHECK(nc_text_data(text, &after_free) == bytes && after_free == len);
+    CHECK(memcmp(nc_text_data(text, NULL), copy, len) == 0);
+    printf("C ABI %s OK: %zu generated bytes preserved after session/model free.\n",
+           nc_version(), len);
+    success = 1;
+
+cleanup:
+    nc_text_free(text);
+    nc_session_free(session);
+    nc_model_free(model);
+    free(copy);
+    return success ? 0 : 1;
+}

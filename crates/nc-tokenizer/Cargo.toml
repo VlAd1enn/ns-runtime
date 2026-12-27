@@ -1,0 +1,16 @@
+[package]
+name = "nc-tokenizer"
+description = "Rust-native Byte-level BPE tokenizer, chat templates, and UTF-8 streaming detokenizer for NeuroCore Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+nc-core = { path = "../nc-core" }
+
+[lints]
+workspace = true

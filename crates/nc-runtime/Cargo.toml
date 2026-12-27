@@ -1,0 +1,29 @@
+[package]
+name = "nc-runtime"
+description = "Public high-level Rust inference runtime API (Model, Session, Streaming, Cancellation, Registry) for NeuroCore Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+cuda = ["nc-model/cuda", "dep:nc-cuda"]
+
+[dependencies]
+nc-core = { path = "../nc-core" }
+nc-memory = { path = "../nc-memory" }
+nc-cpu = { path = "../nc-cpu" }
+nc-cuda = { path = "../nc-cuda", optional = true }
+nc-attention = { path = "../nc-attention" }
+nc-tokenizer = { path = "../nc-tokenizer" }
+nc-sampling = { path = "../nc-sampling" }
+nc-formats = { path = "../nc-formats" }
+nc-model = { path = "../nc-model" }
+nc-profiler = { path = "../nc-profiler" }
+
+[lints]
+workspace = true

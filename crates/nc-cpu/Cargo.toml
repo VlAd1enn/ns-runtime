@@ -1,0 +1,17 @@
+[package]
+name = "nc-cpu"
+description = "High-performance CPU compute backend with runtime AVX2/FMA/F16C/AVX-512 dispatch, scalar fallback, tiled GEMM, and spin-then-park thread pool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+nc-core = { path = "../nc-core" }
+nc-quant = { path = "../nc-quant" }
+
+[lints]
+workspace = true

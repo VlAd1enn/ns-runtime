@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  rust-check-and-test:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Clippy (CPU workspace)
+        run: cargo clippy --locked --workspace --all-targets --no-default-features --features nc-cli/server -- -D warnings
+
+      - name: Verify feature matrix (no_std & CPU-only)
+        run: |
+          cargo check --locked -p nc-core --no-default-features
+          cargo check --locked -p nc-cli --no-default-features
+          cargo check --locked -p nc-train --no-default-features
+
+      - name: Run workspace tests (CPU)
+        run: cargo test --locked --workspace --no-default-features --features nc-cli/server
+
+      - name: Verify Python C-ABI bindings
+        shell: pwsh
+        run: |
+          cargo build --locked -p nc-ffi --lib --no-default-features
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $libName = if ($IsWindows) { 'nc_ffi.dll' } else { 'libnc_ffi.so' }
+          $env:NC_PYTHON_SDK_LIBRARY = (Resolve-Path (Join-Path 'target/debug' $libName)).Path
+          python -B -m unittest discover -s examples/python_sdk/tests -p "test_binding.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Language & unsafe surface audit
+        run: cargo run --locked -p xtask -- audit
+
+      - name: Build portable CPU CLI binary
+        run: cargo build --locked --profile portable -p nc-cli --no-default-features

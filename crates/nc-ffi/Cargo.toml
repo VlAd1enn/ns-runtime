@@ -1,0 +1,20 @@
+[package]
+name = "nc-ffi"
+description = "Stable C ABI foreign function interface for embedding NeuroCore Runtime in C, C++, Swift, and JNI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+nc-core = { path = "../nc-core" }
+nc-runtime = { path = "../nc-runtime" }
+
+[lints]
+workspace = true

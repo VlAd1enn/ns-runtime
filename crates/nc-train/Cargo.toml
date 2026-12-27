@@ -1,0 +1,36 @@
+[package]
+name = "nc-train"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["cuda"]
+cuda = ["dep:nc-cuda"]
+
+[[bin]]
+name = "nct"
+path = "src/bin/nct.rs"
+
+[dependencies]
+nc-amp = { path = "../nc-amp" }
+nc-autograd = { path = "../nc-autograd" }
+nc-checkpoint = { path = "../nc-checkpoint" }
+nc-core = { path = "../nc-core" }
+nc-cuda = { path = "../nc-cuda", optional = true }
+nc-data = { path = "../nc-data" }
+nc-formats = { path = "../nc-formats" }
+nc-graph = { path = "../nc-graph" }
+nc-loss = { path = "../nc-loss" }
+nc-memory = { path = "../nc-memory" }
+nc-nn = { path = "../nc-nn" }
+nc-optim = { path = "../nc-optim" }
+nc-profiler = { path = "../nc-profiler" }
+nc-scheduler = { path = "../nc-scheduler" }
+
+[lints]
+workspace = true

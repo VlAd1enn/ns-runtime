@@ -1,0 +1,50 @@
+# Build outputs & release archives
+/target
+/dist
+**/*.rs.bk
+*.pdb
+*.exe
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+
+# Local model caches, weights, checkpoints & training artifacts
+/models_cache
+/training_runs
+/experiments
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.gguf
+*.ncm
+*.nck
+*.ncla
+*.onnx
+
+# Raw telemetry & transient benchmark outputs
+reports/*.log
+reports/*.jsonl
+reports/experiments/
+reports/quant_models/
+
+# Python / JS / Lua tooling artifacts
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+node_modules/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+.env
+.env.*

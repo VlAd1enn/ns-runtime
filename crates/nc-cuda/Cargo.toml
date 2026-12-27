@@ -1,0 +1,19 @@
+[package]
+name = "nc-cuda"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "NeuroCore Runtime NVIDIA CUDA GPU backend via dynamic CUDA Driver API + pure-Rust PTX JIT (zero nvcc dependency)"
+
+[dependencies]
+nc-core = { path = "../nc-core" }
+
+[dev-dependencies]
+nc-autograd = { path = "../nc-autograd" }
+nc-optim = { path = "../nc-optim" }
+nc-quant = { path = "../nc-quant" }
+
+[lints]
+workspace = true

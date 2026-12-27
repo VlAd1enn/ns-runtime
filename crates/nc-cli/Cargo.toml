@@ -1,0 +1,42 @@
+[package]
+name = "nc-cli"
+default-run = "ncr"
+description = "Native Rust CLI utility (ncr) for NeuroCore Runtime inference, benchmarking, profiling, inspection, and quantization"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ncr"
+path = "src/main.rs"
+
+[[bin]]
+name = "nc"
+path = "src/bin/nc.rs"
+
+[features]
+default = ["server"]
+server = ["dep:nc-server"]
+cuda = ["nc-runtime/cuda", "nc-model/cuda", "dep:nc-cuda"]
+
+[dependencies]
+nc-core = { path = "../nc-core" }
+nc-memory = { path = "../nc-memory" }
+nc-cpu = { path = "../nc-cpu" }
+nc-cuda = { path = "../nc-cuda", optional = true }
+nc-formats = { path = "../nc-formats" }
+nc-tokenizer = { path = "../nc-tokenizer" }
+nc-model = { path = "../nc-model" }
+nc-profiler = { path = "../nc-profiler" }
+nc-runtime = { path = "../nc-runtime" }
+nc-server = { path = "../nc-server", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Memory", "Win32_System_Console"] }
+
+[lints]
+workspace = true
