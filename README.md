@@ -1,10 +1,10 @@
 # Neural Systems ML / NS Runtime
 
-[![CI](https://github.com/VlAd1enn/ns-runtime/actions/workflows/ci.yml/badge.svg)](https://github.com/VlAd1enn/ns-runtime/actions/workflows/ci.yml)
-[![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B%20(Edition%202024)-orange.svg)](https://www.rust-lang.org/)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
-[![Workspace Crates](https://img.shields.io/badge/crates-27%20workspace%20members-informational.svg)](ARCHITECTURE.md)
-[![GPU Kernels](https://img.shields.io/badge/PTX%20kernels-107%20pure%20PTX-76B900.svg)](docs/cuda-backend.md)
+[![CI](https://github.com/VlAd1enn/ns-runtime/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VlAd1enn/ns-runtime/actions/workflows/ci.yml)
+[![Rust 1.89+](https://img.shields.io/badge/Rust-1.89%2B_%28Edition_2024%29-orange)](https://www.rust-lang.org/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue)](#license)
+[![Workspace Crates](https://img.shields.io/badge/Crates-27_workspace_members-007ec6)](ARCHITECTURE.md)
+[![GPU Kernels](https://img.shields.io/badge/PTX_Kernels-109_pure_PTX-76B900)](docs/cuda-backend.md)
 
 **Independent, Rust-First Machine Learning Training & Inference Platform**  
 *Native CPU (AVX-512 / AVX2) + Dynamic NVIDIA CUDA/PTX Training (`nst`), Inference (`nsr`), Unified Local Client (`ns`), Protocol Adapters (`MCP`/`ACP`/`LSP`/`IPC`), Multi-Language SDKs & Editor Plugins.*
