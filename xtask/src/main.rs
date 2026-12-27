@@ -765,7 +765,7 @@ const SDK_FILES: &[&str] = &[
     "examples/basic_inference.rs",
     "README.txt",
 ];
-const IMPORT_LIBS: &[&str] = &["lib/ns_ffi.dll.lib", "lib/libnc_ffi.dll.a"];
+const IMPORT_LIBS: &[&str] = &["lib/ns_ffi.dll.lib", "lib/libns_ffi.dll.a"];
 const ARCHIVES: [&str; 3] = [
     "NS-Runtime-Windows-x64-CPU.zip",
     "NS-Runtime-Windows-x64-CUDA.zip",
@@ -918,17 +918,17 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<(), String> {
     copy_file(&dll_src, &sdk_stage.join("bin/ns_ffi.dll"))?;
     let mut import_lib_note = String::new();
     let msvc_lib = bin.join("ns_ffi.dll.lib");
-    let gnu_lib = bin.join("libnc_ffi.dll.a");
+    let gnu_lib = bin.join("libns_ffi.dll.a");
     if msvc_lib.is_file() {
         copy_file(&msvc_lib, &sdk_stage.join("lib/ns_ffi.dll.lib"))?;
         import_lib_note.push_str("  lib/ns_ffi.dll.lib      - MSVC import library\n");
     }
     if gnu_lib.is_file() {
-        copy_file(&gnu_lib, &sdk_stage.join("lib/libnc_ffi.dll.a"))?;
-        import_lib_note.push_str("  lib/libnc_ffi.dll.a     - MinGW/GCC import library\n");
+        copy_file(&gnu_lib, &sdk_stage.join("lib/libns_ffi.dll.a"))?;
+        import_lib_note.push_str("  lib/libns_ffi.dll.a     - MinGW/GCC import library\n");
     }
     if import_lib_note.is_empty() {
-        return Err("neither ns_ffi.dll.lib nor libnc_ffi.dll.a found in target/portable".into());
+        return Err("neither ns_ffi.dll.lib nor libns_ffi.dll.a found in target/portable".into());
     }
     copy_file(
         &root.join("crates/ns-ffi/include/neural_systems.h"),

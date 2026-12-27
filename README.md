@@ -69,7 +69,7 @@ cargo build --release -p ns-train --no-default-features
 cargo build --release -p ns-cli --features cuda
 cargo build --release -p ns-train
 
-# C ABI shared library (ns_ffi.dll / libnc_ffi.so / libnc_ffi.dylib)
+# C ABI shared library (ns_ffi.dll / libns_ffi.so / libns_ffi.dylib)
 cargo build --release -p ns-ffi --no-default-features
 ```
 

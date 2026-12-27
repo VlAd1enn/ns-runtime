@@ -59,7 +59,7 @@ jobs:
         run: |
           cargo build --locked -p ns-ffi --lib --no-default-features
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $libName = if ($IsWindows) { 'ns_ffi.dll' } else { 'libnc_ffi.so' }
+          $libName = if ($IsWindows) { 'ns_ffi.dll' } else { 'libns_ffi.so' }
           $env:NS_PYTHON_SDK_LIBRARY = (Resolve-Path (Join-Path 'target/debug' $libName)).Path
           python -B -m unittest discover -s examples/python_sdk/tests -p "test_binding.py" -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

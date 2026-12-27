@@ -1,6 +1,6 @@
 # Python ctypes SDK
 
-Native Python `ctypes` binding to the Neural Systems C ABI (`ns_ffi`). Requires Python 3.10+ and a locally built `ns_ffi` shared library (`ns_ffi.dll` on Windows, `libnc_ffi.so` on Linux, `libnc_ffi.dylib` on macOS). No third-party Python packages are required.
+Native Python `ctypes` binding to the Neural Systems C ABI (`ns_ffi`). Requires Python 3.10+ and a locally built `ns_ffi` shared library (`ns_ffi.dll` on Windows, `libns_ffi.so` on Linux, `libns_ffi.dylib` on macOS). No third-party Python packages are required.
 
 ```powershell
 cargo build --locked -p ns-ffi --lib --no-default-features
@@ -8,7 +8,7 @@ $env:NS_PYTHON_SDK_LIBRARY = (Resolve-Path target/debug/ns_ffi.dll).Path
 python -B -m unittest discover -s examples/python_sdk/tests -p "test_binding.py" -v
 ```
 
-On Linux use `libnc_ffi.so`; on macOS use `libnc_ffi.dylib`. Optional `NS_PYTHON_SDK_DLL_DEPENDENCIES` on Windows can specify a directory with native dependency DLLs.
+On Linux use `libns_ffi.so`; on macOS use `libns_ffi.dylib`. Optional `NS_PYTHON_SDK_DLL_DEPENDENCIES` on Windows can specify a directory with native dependency DLLs.
 
 From the repository root:
 

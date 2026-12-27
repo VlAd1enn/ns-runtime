@@ -28,7 +28,7 @@ def main():
     objdump = cxx.with_name("objdump.exe").resolve(strict=True)
     library = args.library_dir.resolve(strict=True)
     dll = (library / "ns_ffi.dll").resolve(strict=True)
-    import_lib = (library / "libnc_ffi.dll.a").resolve(strict=True)
+    import_lib = (library / "libns_ffi.dll.a").resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="ns-cpp-sdk-smoke-") as directory:
         temp = Path(directory)
         weights, tokenizer = fixture(temp)

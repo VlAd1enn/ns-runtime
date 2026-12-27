@@ -20,6 +20,6 @@ cargo build --locked -j 1 -p ns-runtime --example sdk_smoke --no-default-feature
 python -B examples/c_sdk/run_smoke.py --library-dir target/debug --rust-exe target/debug/examples/sdk_smoke.exe
 ```
 
-If using a custom Cargo target directory, point the runner to its actual fresh artifacts; do not substitute a stale release DLL. The selected `--library-dir` must hold `ns_ffi.dll` and `libnc_ffi.dll.a` from the same build. The optional `--gcc` path specifies an existing MinGW GCC binary, with `objdump.exe` alongside it. The runner compiles with C11 and warnings as errors, checks the dynamic import, and only writes to a new temporary directory removed after the child exits. No Cargo build is launched by the runner itself.
+If using a custom Cargo target directory, point the runner to its actual fresh artifacts; do not substitute a stale release DLL. The selected `--library-dir` must hold `ns_ffi.dll` and `libns_ffi.dll.a` from the same build. The optional `--gcc` path specifies an existing MinGW GCC binary, with `objdump.exe` alongside it. The runner compiles with C11 and warnings as errors, checks the dynamic import, and only writes to a new temporary directory removed after the child exits. No Cargo build is launched by the runner itself.
 
 A passing Windows GNU run is not verification of other platforms or language bindings; the test does not measure model quality/speed, load a user model, exercise CUDA, or inspect any inaccessible state.

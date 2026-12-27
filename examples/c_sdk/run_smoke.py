@@ -49,7 +49,7 @@ def fixture(directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library-dir", required=True, type=Path,
-                        help="Directory holding the fresh ns_ffi.dll and libnc_ffi.dll.a")
+                        help="Directory holding the fresh ns_ffi.dll and libns_ffi.dll.a")
     parser.add_argument("--gcc", default=shutil.which("gcc"), help="MinGW GCC executable")
     parser.add_argument("--rust-exe", type=Path, help="Optional already-built Rust SDK smoke executable")
     args = parser.parse_args()
@@ -63,7 +63,7 @@ def main():
         parser.error("objdump.exe not found next to the selected GCC")
     library = args.library_dir.resolve(strict=True)
     dll = (library / "ns_ffi.dll").resolve(strict=True)
-    import_lib = (library / "libnc_ffi.dll.a").resolve(strict=True)
+    import_lib = (library / "libns_ffi.dll.a").resolve(strict=True)
     rust_exe = args.rust_exe.resolve(strict=True) if args.rust_exe else None
     with tempfile.TemporaryDirectory(prefix="ns-sdk-smoke-") as scratch:
         temp = Path(scratch)

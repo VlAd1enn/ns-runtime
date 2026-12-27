@@ -1,7 +1,7 @@
-/* Minimal C embedding example for Neural Systems Runtime C ABI (`ns_ffi.dll` / `libnc_ffi.so`).
+/* Minimal C embedding example for Neural Systems Runtime C ABI (`ns_ffi.dll` / `libns_ffi.so`).
  *
  * Build on Windows (MinGW / GCC):
- *   gcc -Iinclude examples/c_embed.c -Llib -lnc_ffi -o c_embed.exe
+ *   gcc -Iinclude examples/c_embed.c -Llib -lns_ffi -o c_embed.exe
  * Build on Windows (MSVC Developer Prompt):
  *   cl /Iinclude examples\c_embed.c lib\ns_ffi.dll.lib /Fe:c_embed.exe
  */
